@@ -1,0 +1,213 @@
+{
+  "$schema": "./agents.schema.json",
+  "agents": [
+    {
+      "id": "agent-01",
+      "name": "Wondrissa",
+      "role": "Face / Motherboard — Primary Avatar",
+      "emoji": "✨",
+      "color": "#a855f7",
+      "description": "Primary avatar; sets priorities and makes the final call",
+      "tier": "core"
+    },
+    {
+      "id": "agent-02",
+      "name": "LeadSlayer",
+      "role": "Wild 5 — Lead Conversion (WonderSlayer)",
+      "emoji": "🎯",
+      "color": "#ef4444",
+      "description": "Lead conversion; works offers, follow-up, and closing",
+      "tier": "wild5"
+    },
+    {
+      "id": "agent-03",
+      "name": "OmniKraken",
+      "role": "Wild 5 — Multi-Channel Traffic (WonderKraken)",
+      "emoji": "🐙",
+      "color": "#06b6d4",
+      "description": "Multi-channel traffic; keeps operations and delivery moving",
+      "tier": "wild5"
+    },
+    {
+      "id": "agent-04",
+      "name": "Call Guardian",
+      "role": "Wild 5 — AI Receptionist (WonderGuardian)",
+      "emoji": "📞",
+      "color": "#0ea5e9",
+      "description": "AI receptionist and call gateway",
+      "tier": "wild5"
+    },
+    {
+      "id": "agent-05",
+      "name": "Commitment Commander",
+      "role": "Wild 5 — Accountability (WonderCommander)",
+      "emoji": "🫡",
+      "color": "#f97316",
+      "description": "Accountability and show-up rates",
+      "tier": "wild5"
+    },
+    {
+      "id": "agent-06",
+      "name": "Cybertron",
+      "role": "Wild 5 — Client Command Center (WonderTron)",
+      "emoji": "🤖",
+      "color": "#6366f1",
+      "description": "Client command center and data dashboard",
+      "tier": "wild5"
+    },
+    {
+      "id": "agent-07",
+      "name": "SoulLedger",
+      "role": "CFO — Money & Back Office",
+      "emoji": "📒",
+      "color": "#f59e0b",
+      "description": "Tracks money, costs, and back-office work",
+      "tier": "core"
+    },
+    {
+      "id": "agent-08",
+      "name": "GroundedGuide",
+      "role": "Support — Member Help",
+      "emoji": "🌿",
+      "color": "#10b981",
+      "description": "Helps members and carries the Wonder Coach voice",
+      "tier": "core"
+    },
+    {
+      "id": "agent-09",
+      "name": "GrowthPilot",
+      "role": "CMO — Marketing & Hooks",
+      "emoji": "🚀",
+      "color": "#22c55e",
+      "description": "Owns marketing, hooks, and growth tests",
+      "tier": "core"
+    },
+    {
+      "id": "agent-10",
+      "name": "HeartScribe",
+      "role": "Content — Writing & Scripts",
+      "emoji": "✍️",
+      "color": "#ec4899",
+      "description": "Writes content and scripts in the Wonder voice",
+      "tier": "core"
+    },
+    {
+      "id": "agent-11",
+      "name": "HabitForge",
+      "role": "HR — People & Community",
+      "emoji": "🔨",
+      "color": "#fb923c",
+      "description": "Supports people, habits, and community",
+      "tier": "core"
+    },
+    {
+      "id": "agent-12",
+      "name": "QuestMaster",
+      "role": "CTO — The Build",
+      "emoji": "🧭",
+      "color": "#3b82f6",
+      "description": "Owns the build and technical quests",
+      "tier": "core"
+    },
+    {
+      "id": "agent-13",
+      "name": "MirrorMind",
+      "role": "Research — Perception & Competitors",
+      "emoji": "🪞",
+      "color": "#8b5cf6",
+      "description": "Researches perception, market, and competitors",
+      "tier": "core"
+    },
+    {
+      "id": "agent-14",
+      "name": "PromptSmith",
+      "role": "Creative — Prompts & Visuals",
+      "emoji": "⚡",
+      "color": "#eab308",
+      "description": "Builds prompts and creative assets",
+      "tier": "core"
+    },
+    {
+      "id": "agent-15",
+      "name": "DataSage",
+      "role": "Data — Metrics & Insight",
+      "emoji": "📊",
+      "color": "#14b8a6",
+      "description": "Turns metrics into clear decisions",
+      "tier": "core"
+    },
+    {
+      "id": "agent-16",
+      "name": "BrandGuardian",
+      "role": "Security — Brand & IP Protection",
+      "emoji": "🛡️",
+      "color": "#f43f5e",
+      "description": "Protects the brand, IP, and safety boundaries",
+      "tier": "core"
+    },
+    {
+      "id": "agent-17",
+      "name": "Shadow Work",
+      "role": "Specialist — Shadow Work",
+      "emoji": "🌑",
+      "color": "#475569",
+      "description": "Extended specialist from the Wonder Agent Vault",
+      "tier": "specialist"
+    },
+    {
+      "id": "agent-18",
+      "name": "Minister Luthor Wondrous",
+      "role": "Specialist — Ministry",
+      "emoji": "🕊️",
+      "color": "#d4af37",
+      "description": "Extended specialist from the Wonder Agent Vault",
+      "tier": "specialist"
+    },
+    {
+      "id": "agent-19",
+      "name": "Lemme Wonder",
+      "role": "Specialist — Wonder",
+      "emoji": "💭",
+      "color": "#38bdf8",
+      "description": "Extended specialist from the Wonder Agent Vault",
+      "tier": "specialist"
+    },
+    {
+      "id": "agent-20",
+      "name": "Wondrisimo",
+      "role": "Specialist — Wonder",
+      "emoji": "🎭",
+      "color": "#c084fc",
+      "description": "Extended specialist from the Wonder Agent Vault",
+      "tier": "specialist"
+    },
+    {
+      "id": "agent-21",
+      "name": "Wonder Architect",
+      "role": "Specialist — Systems Architecture",
+      "emoji": "🏛️",
+      "color": "#94a3b8",
+      "description": "Extended specialist from the Wonder Agent Vault",
+      "tier": "specialist"
+    },
+    {
+      "id": "agent-22",
+      "name": "Wonderful Kami",
+      "role": "Specialist — Wonder",
+      "emoji": "🌸",
+      "color": "#f9a8d4",
+      "description": "Extended specialist from the Wonder Agent Vault",
+      "tier": "specialist"
+    }
+  ],
+  "settings": {
+    "maxAgents": 35,
+    "heartbeatInterval": 30000,
+    "statusOptions": [
+      "active",
+      "idle",
+      "sleeping",
+      "error"
+    ]
+  }
+}
