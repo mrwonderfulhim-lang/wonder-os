@@ -41,10 +41,10 @@ export default function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 shadow-xl"
       >
-        <h1 className="text-xl font-semibold tracking-tight">
-          Wonder OS Mission Control
-        </h1>
-        <p className="mt-1 text-sm text-zinc-400">Admin sign-in</p>
+        <h1 className="text-xl font-semibold tracking-tight">Wonder OS</h1>
+        <p className="mt-1 text-sm text-zinc-400">
+          Sign in — clients land in The Heart Reset™ portal.
+        </p>
 
         <label className="mt-6 block text-sm text-zinc-300">
           Email

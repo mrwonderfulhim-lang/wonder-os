@@ -1,0 +1,274 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { User } from "@supabase/supabase-js";
+import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
+import { PHASES, phaseName, practiceForToday } from "@/lib/portal";
+
+interface Progress {
+  phase: number;
+  current_day: number;
+}
+
+interface Checkin {
+  id: string;
+  checkin_date: string;
+  note: string;
+  created_at: string;
+}
+
+type LoadState = "loading" | "ready" | "setup";
+
+function todayISO(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+export default function PortalPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [checkins, setCheckins] = useState<Checkin[]>([]);
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
+  const loadData = useCallback(async (currentUser: User) => {
+    const supabase = getSupabaseAuthClient();
+    if (!supabase) {
+      setLoadState("setup");
+      return;
+    }
+
+    const [progressResult, checkinsResult] = await Promise.all([
+      supabase
+        .from("client_progress")
+        .select("phase, current_day")
+        .eq("user_id", currentUser.id)
+        .maybeSingle(),
+      supabase
+        .from("client_checkins")
+        .select("id, checkin_date, note, created_at")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(7),
+    ]);
+
+    // Tables missing (migration not applied yet) or unreadable → the
+    // friendly "being set up" state instead of a crash.
+    if (progressResult.error || checkinsResult.error) {
+      setLoadState("setup");
+      return;
+    }
+
+    setProgress(
+      progressResult.data ?? { phase: 1, current_day: 1 },
+    );
+    setCheckins(checkinsResult.data ?? []);
+    setLoadState("ready");
+  }, []);
+
+  useEffect(() => {
+    const supabase = getSupabaseAuthClient();
+    if (!supabase) {
+      setLoadState("setup");
+      return;
+    }
+    let cancelled = false;
+    supabase.auth.getUser().then(({ data }) => {
+      if (cancelled) return;
+      if (!data.user) {
+        setLoadState("setup");
+        return;
+      }
+      setUser(data.user);
+      void loadData(data.user);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [loadData]);
+
+  async function handleCheckin(event: FormEvent) {
+    event.preventDefault();
+    const supabase = getSupabaseAuthClient();
+    if (!supabase || !user || !note.trim()) return;
+
+    setSaving(true);
+    setSaveMessage(null);
+    const { error } = await supabase.from("client_checkins").insert({
+      user_id: user.id,
+      checkin_date: todayISO(),
+      note: note.trim(),
+    });
+    setSaving(false);
+
+    if (error) {
+      setSaveMessage(
+        "That check-in could not be saved yet — your portal is still being set up. Try again soon.",
+      );
+      return;
+    }
+    setNote("");
+    setSaveMessage("Check-in saved. One day at a time.");
+    void loadData(user);
+  }
+
+  const practice = practiceForToday();
+  const firstName =
+    (user?.user_metadata?.first_name as string | undefined) ??
+    (user?.user_metadata?.name as string | undefined)?.split(" ")[0] ??
+    null;
+
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-10 sm:px-6">
+      <header className="text-center">
+        <p className="text-xs font-semibold tracking-[0.25em] text-amber-400/90 uppercase">
+          The Heart Reset™
+        </p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-amber-50">
+          {firstName ? `Welcome back, ${firstName}.` : "Welcome home."}
+        </h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
+          You are safe while changing.
+        </p>
+      </header>
+
+      {loadState === "loading" && (
+        <p className="mt-16 text-center text-sm tracking-widest text-zinc-500">
+          LOADING YOUR RESET...
+        </p>
+      )}
+
+      {loadState === "setup" && (
+        <section className="mt-10 rounded-2xl border border-amber-900/50 bg-amber-950/20 p-6 text-center">
+          <h2 className="text-lg font-medium text-amber-100">
+            Your portal is being set up
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
+            Your Heart Reset™ space is almost ready. Your progress and daily
+            check-ins will appear here shortly — no action needed from you.
+          </p>
+          <p className="mt-4 text-sm text-zinc-300 italic">
+            You were never lost. Only forgotten. Remember who you are.
+          </p>
+        </section>
+      )}
+
+      {loadState === "ready" && progress && (
+        <>
+          <section className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg font-medium text-zinc-100">
+                Phase {progress.phase} — {phaseName(progress.phase)}
+              </h2>
+              <span className="text-sm text-amber-300">
+                Day {progress.current_day} of your reset
+              </span>
+            </div>
+            <ol className="mt-5 grid gap-2 sm:grid-cols-4">
+              {PHASES.map((phase) => {
+                const isCurrent = phase.number === progress.phase;
+                const isDone = phase.number < progress.phase;
+                return (
+                  <li
+                    key={phase.number}
+                    className={
+                      isCurrent
+                        ? "rounded-xl border border-amber-500/60 bg-amber-500/10 px-3 py-2.5 text-center"
+                        : "rounded-xl border border-zinc-800 bg-zinc-950/60 px-3 py-2.5 text-center"
+                    }
+                  >
+                    <span
+                      className={
+                        isCurrent
+                          ? "block text-sm font-semibold text-amber-200"
+                          : isDone
+                            ? "block text-sm font-medium text-zinc-300"
+                            : "block text-sm font-medium text-zinc-500"
+                      }
+                    >
+                      {phase.name}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] tracking-wide text-zinc-500 uppercase">
+                      {isCurrent ? "You are here" : isDone ? "Complete" : `Phase ${phase.number}`}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
+              Today&apos;s practice — {practice.title}
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-zinc-200">
+              {practice.prompt}
+            </p>
+          </section>
+
+          <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              Today&apos;s check-in
+            </h2>
+            <p className="mt-1 text-sm text-zinc-400">
+              A few honest words about where you are today. That&apos;s enough.
+            </p>
+            <form onSubmit={handleCheckin} className="mt-4">
+              <textarea
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                rows={4}
+                required
+                placeholder="How are you arriving today — emotionally, mentally, physically?"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white outline-none placeholder:text-zinc-600 focus:border-amber-500/60"
+              />
+              <button
+                type="submit"
+                disabled={saving || !note.trim()}
+                className="mt-3 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? "Saving..." : "Save check-in"}
+              </button>
+              {saveMessage && (
+                <p className="mt-3 text-sm text-amber-200">{saveMessage}</p>
+              )}
+            </form>
+
+            {checkins.length > 0 && (
+              <div className="mt-6 border-t border-zinc-800 pt-4">
+                <h3 className="text-sm font-medium text-zinc-300">
+                  Your recent check-ins
+                </h3>
+                <ul className="mt-3 space-y-3">
+                  {checkins.map((checkin) => (
+                    <li
+                      key={checkin.id}
+                      className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5"
+                    >
+                      <p className="text-xs text-zinc-500">
+                        {checkin.checkin_date}
+                      </p>
+                      <p className="mt-1 text-sm whitespace-pre-wrap text-zinc-200">
+                        {checkin.note}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          <footer className="mt-10 pb-16 text-center">
+            <p className="text-sm text-zinc-300 italic">
+              You were never lost. Only forgotten. Remember who you are.
+            </p>
+          </footer>
+        </>
+      )}
+    </main>
+  );
+}

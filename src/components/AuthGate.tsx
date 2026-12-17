@@ -4,12 +4,17 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
+import { resolveUserRole, type UserRole } from "@/lib/portal";
 
 type GateState = "checking" | "signed-in" | "signed-out" | "unconfigured";
 
 /**
- * Client-side admin gate (V1). Dashboard routes render only with an
- * active Supabase Auth session; otherwise the user is sent to /login.
+ * Client-side gate with a role split (V1).
+ * - Signed out → /login.
+ * - Role "client" (profiles table) → only /portal; admin routes redirect
+ *   to /portal and are never rendered for them.
+ * - Role "admin", or no profiles row yet → Mission Control dashboard.
+ *   (See resolveUserRole — the owner can never be locked out.)
  * The /api/ops routes stay protected server-side by MISSION_CONTROL_API_KEY.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -17,8 +22,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState<GateState>("checking");
   const [session, setSession] = useState<Session | null>(null);
+  const [role, setRole] = useState<UserRole | null>(null);
 
   const isLoginPage = pathname === "/login";
+  const isPortalPage = pathname === "/portal" || pathname.startsWith("/portal/");
 
   useEffect(() => {
     const supabase = getSupabaseAuthClient();
@@ -29,18 +36,29 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
     let cancelled = false;
 
-    supabase.auth.getSession().then(({ data }) => {
+    async function applySession(nextSession: Session | null) {
       if (cancelled) return;
-      setSession(data.session);
-      setState(data.session ? "signed-in" : "signed-out");
+      setSession(nextSession);
+      if (!nextSession) {
+        setRole(null);
+        setState("signed-out");
+        return;
+      }
+      setState("signed-in");
+      setRole(null);
+      const resolved = await resolveUserRole(supabase!, nextSession.user);
+      if (cancelled) return;
+      setRole(resolved);
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      void applySession(data.session);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (cancelled) return;
-      setSession(nextSession);
-      setState(nextSession ? "signed-in" : "signed-out");
+      void applySession(nextSession);
     });
 
     return () => {
@@ -52,11 +70,17 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (state === "signed-out" && !isLoginPage) {
       router.replace("/login");
+      return;
     }
-    if (state === "signed-in" && isLoginPage) {
-      router.replace("/");
+    if (state !== "signed-in" || !role) return;
+    if (isLoginPage) {
+      router.replace(role === "client" ? "/portal" : "/");
+      return;
     }
-  }, [state, isLoginPage, router]);
+    if (role === "client" && !isPortalPage) {
+      router.replace("/portal");
+    }
+  }, [state, role, isLoginPage, isPortalPage, router]);
 
   if (isLoginPage) {
     return <>{children}</>;
@@ -73,7 +97,16 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (state !== "signed-in") {
+  if (state !== "signed-in" || !role) {
+    return (
+      <main className="flex min-h-screen items-center justify-center">
+        <p className="text-sm tracking-widest text-zinc-500">INITIALIZING...</p>
+      </main>
+    );
+  }
+
+  // A client must never see admin chrome while the redirect fires.
+  if (role === "client" && !isPortalPage) {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <p className="text-sm tracking-widest text-zinc-500">INITIALIZING...</p>
