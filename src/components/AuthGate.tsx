@@ -24,7 +24,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
 
-  const isLoginPage = pathname === "/login";
+  const isLoginPage = pathname === "/login" || pathname === "/signup";
   const isPortalPage = pathname === "/portal" || pathname.startsWith("/portal/");
 
   useEffect(() => {

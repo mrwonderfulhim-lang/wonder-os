@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 
@@ -83,6 +84,13 @@ export default function LoginPage() {
         >
           {submitting ? "Signing in..." : "Sign in"}
         </button>
+
+        <p className="mt-4 text-center text-sm text-zinc-400">
+          New here?{" "}
+          <Link href="/signup" className="text-white underline underline-offset-2">
+            Create your account
+          </Link>
+        </p>
       </form>
     </main>
   );

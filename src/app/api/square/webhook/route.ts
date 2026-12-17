@@ -21,8 +21,9 @@ export const dynamic = "force-dynamic";
  *   5. inserts the entitlement(s), and starts program buyers at
  *      Phase 1, Day 1 in client_progress.
  *
- * Signature: set SQUARE_WEBHOOK_SIGNATURE_KEY (from the Square developer
- * dashboard) to enforce verification.
+ * Signature: SQUARE_WEBHOOK_SIGNATURE_KEY (from the Square developer
+ * dashboard) is REQUIRED — while it is unset the endpoint is locked and
+ * fails closed with 503 (owner's direction, Dec 17, 2026).
  * Order fetch: Square order webhooks carry IDs, not line items, so the
  * full order is fetched from the Square API when SQUARE_ACCESS_TOKEN is
  * set. Without it, only payloads that embed the order can be granted —
@@ -221,21 +222,24 @@ async function grantEntitlements(
 export async function POST(request: Request) {
   const rawBody = await request.text();
 
+  // LOCKED (owner's direction, Dec 17, 2026): this endpoint stays shut
+  // until SQUARE_WEBHOOK_SIGNATURE_KEY is set in Vercel. While the key is
+  // missing the route fails closed — it grants nothing, creates no users,
+  // and returns 503. Real sales are still caught by the 2-hour Square
+  // order watcher, so locking costs nothing. To switch on: create the
+  // webhook subscription in the Square developer dashboard and set
+  // SQUARE_WEBHOOK_SIGNATURE_KEY (plus SQUARE_ACCESS_TOKEN) in Vercel.
   const signatureKey = process.env.SQUARE_WEBHOOK_SIGNATURE_KEY;
-  if (signatureKey) {
-    if (!verifySquareSignature(request, rawBody, signatureKey)) {
-      return NextResponse.json(
-        { ok: false, error: "Invalid Square webhook signature" },
-        { status: 401 },
-      );
-    }
-  } else {
-    // TODO(square-signature): SQUARE_WEBHOOK_SIGNATURE_KEY is not set, so
-    // this endpoint currently accepts unsigned notifications. Set the key
-    // (Square developer dashboard → the webhook subscription) before
-    // relying on this route in production.
-    console.warn(
-      "[square/webhook] SQUARE_WEBHOOK_SIGNATURE_KEY unset — accepting unsigned webhook",
+  if (!signatureKey) {
+    return NextResponse.json(
+      { error: "webhook not configured" },
+      { status: 503 },
+    );
+  }
+  if (!verifySquareSignature(request, rawBody, signatureKey)) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid Square webhook signature" },
+      { status: 401 },
     );
   }
 
