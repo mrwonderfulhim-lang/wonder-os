@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
+import Link from "next/link";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import { PHASES, phaseName, practiceForToday } from "@/lib/portal";
+import { formatSessionWhen, type LiveSession } from "@/lib/live";
+import { PortalNav } from "@/components/PortalNav";
 
 interface Progress {
   phase: number;
@@ -30,6 +33,7 @@ export default function PortalPage() {
   const [user, setUser] = useState<User | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [nextLive, setNextLive] = useState<LiveSession | null>(null);
   const [checkins, setCheckins] = useState<Checkin[]>([]);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -68,6 +72,16 @@ export default function PortalPage() {
     );
     setCheckins(checkinsResult.data ?? []);
     setLoadState("ready");
+
+    // Best-effort: the next live session (RLS already filters to the
+    // audiences this client may see). Absent table/rows → no card.
+    const { data: liveRows } = await supabase
+      .from("live_sessions")
+      .select("id, title, starts_at, stream_url, replay_url, audience, created_at")
+      .gte("starts_at", new Date().toISOString())
+      .order("starts_at", { ascending: true })
+      .limit(1);
+    setNextLive(((liveRows ?? []) as LiveSession[])[0] ?? null);
   }, []);
 
   useEffect(() => {
@@ -134,6 +148,7 @@ export default function PortalPage() {
         <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
           You are safe while changing.
         </p>
+        <PortalNav />
       </header>
 
       {loadState === "loading" && (
@@ -159,6 +174,23 @@ export default function PortalPage() {
 
       {loadState === "ready" && progress && (
         <>
+          {nextLive && (
+            <Link
+              href="/portal/live"
+              className="mt-10 block rounded-2xl border border-amber-500/50 bg-amber-500/5 p-5 text-center transition hover:bg-amber-500/10"
+            >
+              <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
+                Next live
+              </p>
+              <p className="mt-1.5 text-base font-medium text-zinc-100">
+                {nextLive.title}
+              </p>
+              <p className="mt-0.5 text-sm text-amber-300">
+                {formatSessionWhen(nextLive.starts_at)}
+              </p>
+            </Link>
+          )}
+
           <section className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-medium text-zinc-100">
