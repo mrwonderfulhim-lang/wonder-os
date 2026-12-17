@@ -2,7 +2,7 @@
  * Client-platform product catalog helpers.
  *
  * The catalog itself (titles, descriptions, Square item mapping) lives in
- * the `products` table — see
+ * the `store_products` table — see
  * supabase/migrations/202602080004_entitlements.sql. This module carries
  * the parts that are code, not data: the store link and the content links
  * for owned library items.

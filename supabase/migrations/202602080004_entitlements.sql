@@ -2,7 +2,7 @@
 -- (see files/wonder-os-client-platform-plan.md)
 --
 -- Adds:
---   products     — the catalog the portal library renders from. One row per
+--   store_products — the catalog the portal library renders from. One row per
 --                  sellable product, keyed by a stable product_key. The
 --                  square_item_id column is the Square → app mapping: the
 --                  /api/square/webhook route looks a line item's catalog
@@ -27,15 +27,15 @@
 --                          item ID not yet captured)
 --
 -- SECURITY: RLS is on. Signed-in users read ONLY their own entitlements;
--- the products catalog is readable by any signed-in user (it carries no
+-- the store_products catalog is readable by any signed-in user (it carries no
 -- prices and nothing private). All writes happen through the service role
 -- (Square webhook) or the SQL Editor — there are no client-side write
 -- policies, so a client can never grant themselves a product.
 
 create extension if not exists pgcrypto;
 
--- ---------------------------------------------------------------- products
-create table if not exists public.products (
+-- ---------------------------------------------------------- store_products
+create table if not exists public.store_products (
   product_key text primary key,
   title text not null,
   description text not null default '',
@@ -49,7 +49,7 @@ create table if not exists public.products (
 create table if not exists public.entitlements (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
-  product_key text not null references public.products (product_key),
+  product_key text not null references public.store_products (product_key),
   source text not null default 'square' check (source in ('square', 'manual')),
   square_order_id text,
   granted_at timestamptz not null default now(),
@@ -65,12 +65,12 @@ create unique index if not exists uq_entitlements_user_product_order
   where square_order_id is not null;
 
 -- ------------------------------------------------------------ row security
-alter table public.products enable row level security;
+alter table public.store_products enable row level security;
 alter table public.entitlements enable row level security;
 
--- products: any signed-in user may read the catalog.
-drop policy if exists products_select_authenticated on public.products;
-create policy products_select_authenticated on public.products
+-- store_products: any signed-in user may read the catalog.
+drop policy if exists store_products_select_authenticated on public.store_products;
+create policy store_products_select_authenticated on public.store_products
   for select to authenticated
   using (true);
 
@@ -112,17 +112,17 @@ as $$
 $$;
 
 -- ------------------------------------------------------------------ grants
-revoke all on public.products, public.entitlements from anon;
-grant select on public.products to authenticated;
+revoke all on public.store_products, public.entitlements from anon;
+grant select on public.store_products to authenticated;
 grant select on public.entitlements to authenticated;
-grant all on public.products, public.entitlements to service_role;
+grant all on public.store_products, public.entitlements to service_role;
 grant execute on function public.has_active_entitlement(text) to authenticated;
 grant execute on function public.is_admin() to authenticated;
 
 -- -------------------------------------------------------------- seed rows
 -- content_ref points at the primary in-app content for library items
 -- (Google Drive view URLs until the files move into app storage).
-insert into public.products
+insert into public.store_products
   (product_key, title, description, content_ref, square_item_id, sort_order)
 values
   (

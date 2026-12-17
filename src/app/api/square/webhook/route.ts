@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * order completes, this route:
  *   1. verifies the Square webhook signature,
  *   2. reads the buyer email + line items off the order,
- *   3. maps each line item's catalog ID to a product_key (products table),
+ *   3. maps each line item's catalog ID to a product_key (store_products table),
  *   4. finds the buyer's auth user by email — or invites a new one
  *      ("your library is ready — set your password"),
  *   5. inserts the entitlement(s), and starts program buyers at
@@ -300,7 +300,7 @@ export async function POST(request: Request) {
     }
 
     const { data: productRows, error: productsError } = await admin
-      .from("products")
+      .from("store_products")
       .select("product_key, square_item_id")
       .not("square_item_id", "is", null);
     if (productsError) throw new Error(productsError.message);

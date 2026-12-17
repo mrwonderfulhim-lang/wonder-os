@@ -40,7 +40,7 @@ export default function LibraryPage() {
 
     const [productsResult, entitlementsResult] = await Promise.all([
       supabase
-        .from("products")
+        .from("store_products")
         .select("product_key, title, description, content_ref")
         .order("sort_order", { ascending: true }),
       supabase
