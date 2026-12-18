@@ -53,3 +53,69 @@ export const PRODUCT_CONTENT_LINKS: Record<string, ContentLink[]> = {
 export function contentLinksFor(productKey: string): ContentLink[] {
   return PRODUCT_CONTENT_LINKS[productKey] ?? [];
 }
+
+/* ------------------------------------------------------------ WonderSafe™
+ *
+ * WonderSafe™ is the free safety layer under everything in The Wonderful
+ * YOU. It sells for $0 everywhere it is offered (Square item
+ * NK7SXADZZZNZGUEI7UIJKFL2, free on Whop), so in the app it is available
+ * to EVERY signed-in member — no purchase and no entitlement row required.
+ *
+ * Its catalog row is seeded by
+ * supabase/migrations/202602080008_wondersafe.sql, but the app ships the
+ * row as a built-in as well: the library merges it in whenever the
+ * database does not return it, so WonderSafe™ can never go missing from
+ * a member's library again (reported missing Dec 18, 2026 — the original
+ * client-platform seed simply never included it). When the migration is
+ * applied, the database row wins and this built-in steps aside.
+ */
+
+export const WONDERSAFE_PRODUCT_KEY = "wondersafe";
+
+/** In-app page the WonderSafe™ library card opens. */
+export const WONDERSAFE_PATH = "/portal/library/wondersafe";
+
+/** Product keys every signed-in member holds automatically (free items). */
+export const ALWAYS_AVAILABLE_PRODUCT_KEYS: readonly string[] = [
+  WONDERSAFE_PRODUCT_KEY,
+];
+
+export function isAlwaysAvailable(productKey: string): boolean {
+  return ALWAYS_AVAILABLE_PRODUCT_KEYS.includes(productKey);
+}
+
+export interface CatalogProduct {
+  product_key: string;
+  title: string;
+  description: string;
+  content_ref: string | null;
+  sort_order: number;
+}
+
+/** Catalog rows the app itself guarantees, keyed by product_key. */
+export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
+  {
+    product_key: WONDERSAFE_PRODUCT_KEY,
+    title: "WonderSafe™",
+    description:
+      "The safety layer under everything in The Wonderful YOU. You are " +
+      "not forced. You are not rushed. You are not broken — you are safe " +
+      "while changing.",
+    content_ref: WONDERSAFE_PATH,
+    sort_order: 5,
+  },
+];
+
+/**
+ * Merge the database catalog with the app's built-in rows: any built-in
+ * product the database did not return is inserted, and the result is
+ * ordered by sort_order. Database rows always win on a key collision.
+ */
+export function mergeCatalogProducts(
+  dbProducts: CatalogProduct[],
+): CatalogProduct[] {
+  const byKey = new Map<string, CatalogProduct>();
+  for (const product of BUILT_IN_PRODUCTS) byKey.set(product.product_key, product);
+  for (const product of dbProducts) byKey.set(product.product_key, product);
+  return [...byKey.values()].sort((a, b) => a.sort_order - b.sort_order);
+}

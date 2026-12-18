@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import {
   STORE_URL,
+  WONDERSAFE_PATH,
+  WONDERSAFE_PRODUCT_KEY,
   contentLinksFor,
   drivePreviewUrl,
   driveViewUrl,
+  isAlwaysAvailable,
+  mergeCatalogProducts,
 } from "@/lib/products";
 import { PortalNav } from "@/components/PortalNav";
 
@@ -16,6 +21,7 @@ interface Product {
   title: string;
   description: string;
   content_ref: string | null;
+  sort_order: number;
 }
 
 interface Entitlement {
@@ -41,7 +47,7 @@ export default function LibraryPage() {
     const [productsResult, entitlementsResult] = await Promise.all([
       supabase
         .from("store_products")
-        .select("product_key, title, description, content_ref")
+        .select("product_key, title, description, content_ref, sort_order")
         .order("sort_order", { ascending: true }),
       supabase
         .from("entitlements")
@@ -64,7 +70,10 @@ export default function LibraryPage() {
         .map((row) => row.product_key),
     );
     setOwnedKeys(owned);
-    setProducts((productsResult.data ?? []) as Product[]);
+    // Built-in free products (WonderSafe™) are guaranteed by the app
+    // itself — merged in here so they show even before their catalog
+    // migration is applied. See src/lib/products.ts.
+    setProducts(mergeCatalogProducts((productsResult.data ?? []) as Product[]));
     setLoadState("ready");
   }, []);
 
@@ -127,7 +136,11 @@ export default function LibraryPage() {
       {loadState === "ready" && (
         <div className="mt-10 space-y-4 pb-16">
           {products.map((product) => {
-            const owned = ownedKeys.has(product.product_key);
+            // Free products (WonderSafe™) belong to every member — no
+            // entitlement row needed.
+            const owned =
+              ownedKeys.has(product.product_key) ||
+              isAlwaysAvailable(product.product_key);
             const links = contentLinksFor(product.product_key);
             const isOpen = openKey === product.product_key;
             return (
@@ -197,12 +210,25 @@ export default function LibraryPage() {
                   </div>
                 )}
 
-                {owned && links.length === 0 && (
-                  <p className="mt-4 text-sm text-zinc-400">
-                    This one lives in your portal — check your phase tracker
-                    on Home, and join us in Community and Live.
-                  </p>
+                {owned && product.product_key === WONDERSAFE_PRODUCT_KEY && (
+                  <div className="mt-4">
+                    <Link
+                      href={WONDERSAFE_PATH}
+                      className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-300"
+                    >
+                      Open WonderSafe™
+                    </Link>
+                  </div>
                 )}
+
+                {owned &&
+                  links.length === 0 &&
+                  product.product_key !== WONDERSAFE_PRODUCT_KEY && (
+                    <p className="mt-4 text-sm text-zinc-400">
+                      This one lives in your portal — check your phase tracker
+                      on Home, and join us in Community and Live.
+                    </p>
+                  )}
               </section>
             );
           })}
