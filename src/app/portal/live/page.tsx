@@ -110,6 +110,186 @@ export default function LivePage() {
 
       {loadState === "ready" && (
         <div className="mt-10 space-y-6 pb-16">
+          <section className="rounded-2xl border border-amber-500/60 bg-zinc-900/60 p-6">
+            <p className="text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
+              Free Masterclass
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-amber-50">
+              Never Lost — The Heart Reset™ Masterclass
+            </h2>
+            <p className="mt-1 text-sm text-zinc-300">
+              Why High-Functioning Men Don&apos;t Need to Become Someone New
+            </p>
+            <p className="mt-1 text-xs text-zinc-500">
+              Presented by mrwonderfulhim, Founder, The Wonderful YOU
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-zinc-300">
+              In 60 minutes, you&apos;ll learn why pushing harder keeps
+              snapping back — and the exact order (Awareness → Regulation →
+              Identity Shift → Integration) that lets a man return to who he
+              already was, five minutes at a time.
+            </p>
+            <p className="mt-4 text-sm text-zinc-200 italic">
+              You are not broken. You are not behind. You are overloaded.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              This is a masterclass, not a webinar. No hype, no pep talk, no
+              pressure tactics — the diagnosis, the method, and a reset you
+              do live in the room, so you feel it in your own body before you
+              ever decide anything. Taught live; when the next session is
+              scheduled, it will appear right here on this page.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              Who this is for
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-zinc-300">
+              <li>
+                High-functioning men — business owners, leaders,
+                professionals — who look fine on the outside and are running
+                on survival mode on the inside.
+              </li>
+              <li>
+                Men rebuilding after heartbreak: a breakup, a divorce, a
+                separation, a betrayal — the doorway in. The work is bigger
+                than the doorway.
+              </li>
+              <li>
+                Men who know exactly what to do and still can&apos;t make it
+                stick — because knowing was never the gap.
+              </li>
+              <li>Men who are tired of being told to become someone new.</li>
+            </ul>
+            <p className="mt-4 border-t border-zinc-800 pt-4 text-sm leading-relaxed text-zinc-400">
+              This is coaching and education, not therapy or medical care. If
+              you&apos;re in crisis, reach out to a trusted professional or a
+              local support line first — that is the strong move, not a
+              detour from it.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              Inside the hour
+            </h2>
+            <ul className="mt-4 space-y-3">
+              <li className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                <p className="text-sm font-medium text-zinc-200">
+                  Opening — The Man Who Had It Together
+                </p>
+                <p className="mt-0.5 text-sm text-zinc-400">
+                  Overloaded, not broken. The promise for the hour.
+                </p>
+              </li>
+              <li className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                <p className="text-sm font-medium text-zinc-200">
+                  Teaching 1 — Awareness
+                </p>
+                <p className="mt-0.5 text-sm text-zinc-400">
+                  It is not willpower. It is safety. &ldquo;You cannot change
+                  a life your nervous system does not feel safe in.&rdquo;
+                </p>
+              </li>
+              <li className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                <p className="text-sm font-medium text-zinc-200">
+                  Teaching 2 — Regulation
+                </p>
+                <p className="mt-0.5 text-sm text-zinc-400">
+                  The EMP scan — Emotional, Mental, Physical — and the live
+                  3-minute reset. Felt proof, not a claim.
+                </p>
+              </li>
+              <li className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                <p className="text-sm font-medium text-zinc-200">
+                  Teaching 3 — Identity Shift + The Lesson
+                </p>
+                <p className="mt-0.5 text-sm text-zinc-400">
+                  Return, don&apos;t become. &ldquo;It wasn&apos;t that I
+                  wasn&apos;t enough. I forgot I already was.&rdquo; Then the
+                  order: all four phases, in sequence.
+                </p>
+              </li>
+              <li className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                <p className="text-sm font-medium text-zinc-200">
+                  The G.L.I.M.P.S.E. Bridge
+                </p>
+                <p className="mt-0.5 text-sm text-zinc-400">
+                  The first 7 days of the Heart Reset, free — the map of week
+                  one.
+                </p>
+              </li>
+              <li className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                <p className="text-sm font-medium text-zinc-200">
+                  The Close — The Power Offer + The Beta Invitation
+                </p>
+                <p className="mt-0.5 text-sm text-zinc-400">
+                  Feel like yourself again, get your emotional stability back,
+                  rebuild your self-worth from the inside — without pretending
+                  nothing happened, without chasing an ex, without figuring it
+                  out alone.
+                </p>
+              </li>
+              <li className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                <p className="text-sm font-medium text-zinc-200">
+                  Q&amp;A + Final Close
+                </p>
+                <p className="mt-0.5 text-sm text-zinc-400">
+                  Answered from the system. Ends on: &ldquo;Never lost. Only
+                  forgotten.&rdquo;
+                </p>
+              </li>
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-amber-900/50 bg-amber-950/20 p-6">
+            <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
+              The Beta Invitation
+            </p>
+            <h2 className="mt-2 text-lg font-medium text-amber-100">
+              50 beta testers. 50% off the group program.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              The first cohort through The Heart Reset™ in this form gets the
+              full 8-week program at the beta price, plus extra support along
+              the way. In return: your honest feedback while we go, and a
+              short testimonial at the end. That&apos;s the exchange — nothing
+              hidden. When the 50 are gone, the beta closes and the program
+              opens at full price.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              The full path: Free 7-Day Reset → the book, $9.99 → Practice
+              Pack, $97 (full $97 credits toward the group program within 7
+              days) → Group Program, $597 (beta testers pay half) → 1:1,
+              $997 → Retention Tier, $49/month after the program.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                href="https://calendly.com/mrwonderfulhim/30min"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-300"
+              >
+                Book a call — claim a beta spot
+              </a>
+              <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLSdzabC5W3OjzmGAn8cSLGQNTWmCO_WdSDnYb-qlxLrStvNkFw/viewform"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-amber-400/60 px-4 py-2 text-sm font-semibold text-amber-200 transition hover:bg-amber-400/10"
+              >
+                Start the free 7-Day Reset
+              </a>
+            </div>
+            <p className="mt-4 text-sm text-zinc-400">
+              Two doors, one decision: book the call if you want in on the
+              fifty, or take the free Reset and start where everyone starts.
+              Either way — start tomorrow morning. Five minutes. You already
+              know how.
+            </p>
+          </section>
+
           {liveNow && (
             <section className="rounded-2xl border border-amber-500/60 bg-zinc-900/60 p-6">
               <p className="text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
