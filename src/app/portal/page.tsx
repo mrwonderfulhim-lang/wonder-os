@@ -296,6 +296,23 @@ export default function PortalPage() {
             </p>
           </section>
 
+          <Link
+            href="/portal/coach"
+            className="mt-6 block rounded-2xl border border-emerald-900/50 bg-emerald-950/20 p-6 transition hover:bg-emerald-950/40"
+          >
+            <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400/90 uppercase">
+              🌿 GroundedGuide — your Heart Reset™ coach
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              Questions about your phase, or just need to talk it through?
+              Your coach is here — in the Wonder Coach voice, one honest
+              step at a time.
+            </p>
+            <p className="mt-3 text-sm font-medium text-emerald-300">
+              Talk to your coach →
+            </p>
+          </Link>
+
           <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
             <h2 className="text-lg font-medium text-zinc-100">
               Today&apos;s check-in
