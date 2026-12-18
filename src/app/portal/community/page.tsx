@@ -40,6 +40,15 @@ function byline(names: Map<string, string>, authorId: string): string {
   return `${parts[0]} ${parts[parts.length - 1][0]}.`;
 }
 
+/**
+ * Wondrissa is Wonder OS's greeter (a system account whose display name is
+ * exactly "Wondrissa"). Her posts render with a distinct amber treatment
+ * and a guide pill instead of a traveler's byline.
+ */
+function isWondrissa(names: Map<string, string>, authorId: string): boolean {
+  return names.get(authorId)?.trim() === "Wondrissa";
+}
+
 function formatWhen(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
     month: "short",
@@ -357,12 +366,25 @@ export default function CommunityPage() {
                 className={
                   post.pinned
                     ? "rounded-2xl border border-amber-500/50 bg-amber-500/5 p-5"
-                    : "rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5"
+                    : isWondrissa(names, post.author_id)
+                      ? "rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5"
+                      : "rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5"
                 }
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-medium text-zinc-200">
-                    {byline(names, post.author_id)}
+                    {isWondrissa(names, post.author_id) ? (
+                      <>
+                        <span className="font-semibold text-amber-200">
+                          Wondrissa
+                        </span>
+                        <span className="ml-2 rounded-full border border-amber-500/60 bg-amber-500/10 px-2 py-0.5 text-[11px] tracking-wide text-amber-200 uppercase">
+                          ✨ Wonder OS Guide
+                        </span>
+                      </>
+                    ) : (
+                      byline(names, post.author_id)
+                    )}
                     {post.pinned && (
                       <span className="ml-2 rounded-full border border-amber-500/60 px-2 py-0.5 text-[11px] tracking-wide text-amber-200 uppercase">
                         Pinned

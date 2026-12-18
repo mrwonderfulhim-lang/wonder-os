@@ -99,6 +99,21 @@ export default function PortalPage() {
       }
       setUser(data.user);
       void loadData(data.user);
+      // Safety net for Wondrissa's greeting: while an account is under
+      // 7 days old, re-call the greeter on portal load. The route is
+      // idempotent (one greeting per member), so this only fires the
+      // welcome if the signup-page call was missed.
+      const ageMs = Date.now() - new Date(data.user.created_at).getTime();
+      if (Number.isFinite(ageMs) && ageMs < 7 * 24 * 60 * 60 * 1000) {
+        void supabase.auth.getSession().then(({ data: sessionData }) => {
+          const token = sessionData.session?.access_token;
+          if (!token) return;
+          return fetch("/api/greeter/welcome", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          }).catch(() => undefined);
+        });
+      }
     });
     return () => {
       cancelled = true;
@@ -129,6 +144,14 @@ export default function PortalPage() {
     setSaveMessage("Check-in saved. One day at a time.");
     void loadData(user);
   }
+
+  // Wondrissa's personal welcome card: shown prominently while an
+  // account is under 7 days old (no dismissal mechanism — the card
+  // simply ages out after the member's first week).
+  const isNewMember = user
+    ? Date.now() - new Date(user.created_at).getTime() <
+      7 * 24 * 60 * 60 * 1000
+    : false;
 
   const practice = practiceForToday();
   const firstName =
@@ -174,10 +197,41 @@ export default function PortalPage() {
 
       {loadState === "ready" && progress && (
         <>
+          {isNewMember && (
+            <section className="mt-10 rounded-2xl border border-amber-500/50 bg-amber-500/5 p-6 text-center">
+              <p className="text-xs font-semibold tracking-[0.25em] text-amber-400/90 uppercase">
+                ✨ A welcome from Wondrissa
+              </p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-amber-50">
+                Welcome home.
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-300">
+                You are safe while changing. I&apos;m Wondrissa — I keep
+                watch over this house, and I saw you walk in. Your first
+                step is already waiting below: today&apos;s practice opens
+                your free 7-Day Reset, five honest minutes at a time. And
+                you do not walk it alone — the family is one tap away in
+                the Community.
+              </p>
+              <p className="mt-4 text-sm text-zinc-300 italic">
+                You were never lost. Only forgotten. Remember who you are.
+              </p>
+              <p className="mt-2 text-sm font-medium text-amber-200">
+                — Wondrissa ✨
+              </p>
+              <Link
+                href="/portal/community"
+                className="mt-5 inline-block rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-300"
+              >
+                Say hello in the Community
+              </Link>
+            </section>
+          )}
+
           {nextLive && (
             <Link
               href="/portal/live"
-              className="mt-10 block rounded-2xl border border-amber-500/50 bg-amber-500/5 p-5 text-center transition hover:bg-amber-500/10"
+              className={`${isNewMember ? "mt-6" : "mt-10"} block rounded-2xl border border-amber-500/50 bg-amber-500/5 p-5 text-center transition hover:bg-amber-500/10`}
             >
               <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
                 Next live

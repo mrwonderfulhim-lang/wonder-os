@@ -37,6 +37,16 @@ export default function SignupPage() {
     // When email confirmation is enabled, signUp returns no session and
     // the user must click the link in their inbox before signing in.
     if (data.session) {
+      // Wondrissa greets every new member: fire her welcome (community
+      // post) with the fresh session token. Fire-and-forget — a greeting
+      // hiccup must never block a signup, and the portal re-calls the
+      // greeter on load as a safety net (the route is idempotent).
+      void fetch("/api/greeter/welcome", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+      }).catch(() => undefined);
       router.replace("/");
     } else {
       setConfirmSent(true);
