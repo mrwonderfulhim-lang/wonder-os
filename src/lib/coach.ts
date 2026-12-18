@@ -362,7 +362,7 @@ export async function callCoachModel(
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": "https://wonder-os.vercel.app",
-        "X-Title": "Wonder OS — GroundedGuide, the Wonder Coach",
+        "X-Title": "Wonder OS - GroundedGuide, the Wonder Coach",
       },
       body: JSON.stringify({
         model,
