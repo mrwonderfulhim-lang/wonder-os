@@ -29,7 +29,7 @@ type LoadState = "loading" | "ready" | "setup";
 const OPENING_MESSAGE: CoachMessage = {
   role: "assistant",
   content:
-    "I'm GroundedGuide — your Heart Reset™ coach, here in the Wonder Coach voice of mrwonderfulhim™. I walk with you through the phases, one honest day at a time. You are safe while changing.\n\nTell me where you are today — or ask me what your phase is asking of you, and we'll start there.",
+    "mrwonderfulhim™ welcomes the traveler to THE WONDER JOURNEY™. mrwonderfulhim™ is a virtual coach and spiritual guide, and mrwonderfulhim™ walks with each member through the phases — one honest day at a time. You are safe while changing.\n\nTell mrwonderfulhim™ where the journey stands today — or ask what the current phase is asking of the traveler, and the work begins there.",
 };
 
 export default function CoachPage() {
@@ -163,13 +163,13 @@ export default function CoachPage() {
     <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-10 sm:px-6">
       <header className="text-center">
         <p className="text-xs font-semibold tracking-[0.25em] text-amber-400/90 uppercase">
-          The Heart Reset™
+          THE WONDER JOURNEY™ · The Heart Reset™
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-amber-50">
-          Your Coach
+          mrwonderfulhim™
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
-          You are safe while changing.
+          Virtual coach and spiritual guide. You are safe while changing.
         </p>
         <PortalNav />
       </header>
@@ -199,13 +199,16 @@ export default function CoachPage() {
         <>
           <section className="mt-10 rounded-2xl border border-emerald-900/50 bg-emerald-950/20 p-6">
             <p className="text-xs font-semibold tracking-[0.25em] text-emerald-400/90 uppercase">
-              🌿 GroundedGuide — your Heart Reset™ coach
+              ✨ mrwonderfulhim™ — virtual coach &amp; spiritual guide
             </p>
             <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-              GroundedGuide carries the Wonder Coach voice of
-              mrwonderfulhim™. Ask about your phase, today&apos;s practice,
-              or bring what&apos;s actually on your heart — he&apos;ll meet
-              you there, one honest step at a time.
+              The voice in this room is mrwonderfulhim™, creator of THE
+              WONDER JOURNEY™, the G.L.I.M.P.S.E.™ 7 Pillars, and the
+              SOAR Method™ — carried here by GroundedGuide, the
+              member-help agent. Ask about the current phase,
+              today&apos;s practice, or bring what is actually on the
+              heart — mrwonderfulhim™ meets each traveler there, one
+              honest step at a time.
             </p>
             {context && (
               <p className="mt-3 text-sm text-emerald-200">
@@ -247,7 +250,7 @@ export default function CoachPage() {
                   >
                     {message.role === "assistant" && (
                       <p className="mb-1.5 text-[11px] font-semibold tracking-[0.18em] text-emerald-400/90 uppercase">
-                        🌿 GroundedGuide
+                        ✨ mrwonderfulhim™
                       </p>
                     )}
                     {message.content}
@@ -256,7 +259,7 @@ export default function CoachPage() {
               ))}
               {sending && (
                 <p className="text-xs tracking-widest text-zinc-500">
-                  GROUNDEDGUIDE IS THINKING...
+                  MRWONDERFULHIM™ IS REFLECTING...
                 </p>
               )}
             </div>
@@ -269,7 +272,7 @@ export default function CoachPage() {
               <input
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder="Talk to your coach..."
+                placeholder="Talk to mrwonderfulhim™..."
                 className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-emerald-500/60"
               />
               <button

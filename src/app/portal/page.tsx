@@ -301,15 +301,15 @@ export default function PortalPage() {
             className="mt-6 block rounded-2xl border border-emerald-900/50 bg-emerald-950/20 p-6 transition hover:bg-emerald-950/40"
           >
             <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400/90 uppercase">
-              🌿 GroundedGuide — your Heart Reset™ coach
+              ✨ mrwonderfulhim™ — your Heart Reset™ coach
             </p>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-              Questions about your phase, or just need to talk it through?
-              Your coach is here — in the Wonder Coach voice, one honest
-              step at a time.
+              Questions about the current phase, or a moment that needs
+              talking through? mrwonderfulhim™, virtual coach and
+              spiritual guide, is here — one honest step at a time.
             </p>
             <p className="mt-3 text-sm font-medium text-emerald-300">
-              Talk to your coach →
+              Talk to mrwonderfulhim™ →
             </p>
           </Link>
 
