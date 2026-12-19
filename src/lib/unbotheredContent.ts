@@ -31,6 +31,41 @@ export interface UnbotheredSection {
 
 export const UNBOTHERED_SECTIONS: UnbotheredSection[] = [
  {
+  "id": "title-page",
+  "part": "Start Here",
+  "label": "UNBOTHERED",
+  "title": "The Art of Protecting Your Peace in a World That Never Stops Demanding",
+  "blocks": [
+   {
+    "t": "p",
+    "text": "**By mrwonderfulhim™**"
+   },
+   {
+    "t": "p",
+    "text": "A Cinematic Guide for Men Rebuilding Identity, Boundaries, and Power After Loss"
+   },
+   {
+    "t": "p",
+    "text": "Written in the voice of mrwonderfulhim™"
+   },
+   {
+    "t": "p",
+    "text": "Ordained Minister · Master Life Coach · Master NLP · Master Breathwork Coach · Human Design Practitioner · IICT Accreditation · CCE ICF International Accreditation"
+   },
+   {
+    "t": "p",
+    "text": "The Heart Reset™ | The Wonderful YOU"
+   },
+   {
+    "t": "hr"
+   },
+   {
+    "t": "p",
+    "text": "*Self-worth isn't found. It's remembered.*"
+   }
+  ]
+ },
+ {
   "id": "note",
   "part": "Start Here",
   "label": "A Note Before We Begin",
