@@ -393,7 +393,7 @@ export const JOURNEY_PRODUCT_KEY = "book-journey-into-the-wonder";
 export const JOURNEY_PATH = "/portal/library/journey-into-the-wonder";
 
 export const JOURNEY_COVER_DRIVE_FILE_ID =
-  "TODO-JOURNEY-COVER-DRIVE-FILE-ID";
+  "1GBJ6vxKCUbJ10UHCCMKoCmdHAZN9ChTW";
 
 export const JOURNEY_COVER_URL =
   `https://drive.google.com/thumbnail?id=${JOURNEY_COVER_DRIVE_FILE_ID}&sz=w1000`;
