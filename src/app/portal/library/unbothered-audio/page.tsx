@@ -25,8 +25,8 @@ type LoadState = "loading" | "ready" | "locked" | "setup";
  * `audio-unbothered` entitlement row (Square purchase via the
  * webhook, or a manual grant) to see the listening room. Owners get
  * the full player experience — the book chapter by chapter, the
- * full-book single file, the three Unbothered Protocol breathwork
- * sessions, and the two bonus audios. Everyone else sees the
+ * full book in three parts, the three Unbothered Protocol
+ * breathwork sessions, and the two bonus audios. Everyone else sees the
  * standard locked state with the cover, the price and the store
  * link, exactly as the other products behave.
  */
@@ -109,12 +109,26 @@ const BOOK_TRACKS: Track[] = [
   },
 ];
 
-const FULL_BOOK_TRACK: Track = {
-  title: "UNBOTHERED — The Full Book",
-  detail: "Every chapter, one file, start to finish.",
-  duration: "1:48:00",
-  src: `${AUDIO_BASE}/audiobook-full.mp3`,
-};
+const FULL_BOOK_TRACKS: Track[] = [
+  {
+    title: "The Full Book — Part 1",
+    detail: "A Note Before We Begin – Chapter 3",
+    duration: "36:13",
+    src: `${AUDIO_BASE}/audiobook-part1.mp3`,
+  },
+  {
+    title: "The Full Book — Part 2",
+    detail: "Chapters 4–7",
+    duration: "37:49",
+    src: `${AUDIO_BASE}/audiobook-part2.mp3`,
+  },
+  {
+    title: "The Full Book — Part 3",
+    detail: "Chapters 8–10 + Closing",
+    duration: "33:58",
+    src: `${AUDIO_BASE}/audiobook-part3.mp3`,
+  },
+];
 
 const BREATHWORK_TRACKS: Track[] = [
   {
@@ -301,14 +315,16 @@ export default function UnbotheredAudioPage() {
         <div className="mt-6 space-y-4 pb-4">
           <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
             <h2 className="text-lg font-medium text-zinc-100">
-              The Full Book — One File
+              The Full Book — In Three Parts
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-              The whole book in a single listen, for the drive, the
+              The whole book in three long listens, for the drive, the
               walk, the long quiet.
             </p>
             <ul className="mt-4 space-y-4">
-              <TrackRow track={FULL_BOOK_TRACK} />
+              {FULL_BOOK_TRACKS.map((track) => (
+                <TrackRow key={track.src} track={track} />
+              ))}
             </ul>
           </section>
 
