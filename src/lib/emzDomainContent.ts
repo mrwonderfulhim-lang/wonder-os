@@ -26836,5 +26836,21 @@ export const EMZ_CHAPTERS: EmzChapter[] = [
     "text": "**END OF BOOK ONE.**"
    }
   ]
+ },
+ {
+  "id": "about-the-author",
+  "part": "Back Matter",
+  "label": "About the Author",
+  "title": "ABOUT THE AUTHOR",
+  "blocks": [
+   {
+    "t": "p",
+    "text": "**mrwonderfulhim™**"
+   },
+   {
+    "t": "p",
+    "text": "Ordained Minister · Master Life Coach · Master NLP · Master Breathwork Coach · Human Design Practitioner · IICT Accreditation · CCE ICF International Accreditation"
+   }
+  ]
  }
 ];

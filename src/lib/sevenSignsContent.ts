@@ -1569,6 +1569,10 @@ export const SEVEN_SIGNS_SECTIONS: SevenSignsSection[] = [
    {
     "t": "p",
     "text": "You are safe while changing."
+   },
+   {
+    "t": "p",
+    "text": "Ordained Minister · Master Life Coach · Master NLP · Master Breathwork Coach · Human Design Practitioner · IICT Accreditation · CCE ICF International Accreditation"
    }
   ]
  },

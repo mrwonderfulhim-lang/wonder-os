@@ -1239,6 +1239,10 @@ export const SEVEN_ADDICTIONS_SECTIONS: SevenAddictionsSection[] = [
    {
     "t": "p",
     "text": "You are safe while changing."
+   },
+   {
+    "t": "p",
+    "text": "Ordained Minister · Master Life Coach · Master NLP · Master Breathwork Coach · Human Design Practitioner · IICT Accreditation · CCE ICF International Accreditation"
    }
   ]
  },
