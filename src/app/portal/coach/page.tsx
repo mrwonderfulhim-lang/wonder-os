@@ -203,7 +203,7 @@ export default function CoachPage() {
             </p>
             <p className="mt-3 text-sm leading-relaxed text-zinc-300">
               The voice in this room is mrwonderfulhim™, creator of THE
-              WONDER JOURNEY™, the G.L.I.M.P.S.E.™ 7 Pillars, and the
+              WONDER JOURNEY™, the G.L.I.M.P.S.E.™ Seven Gateways, and the
               SOAR Method™ — carried here by GroundedGuide, the
               member-help agent. Ask about the current phase,
               today&apos;s practice, or bring what is actually on the
