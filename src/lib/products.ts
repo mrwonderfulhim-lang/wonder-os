@@ -320,7 +320,7 @@ export const UNBOTHERED_COVER_URL =
  *
  * All three are PAID and entitlement-gated like the books (NOT in
  * ALWAYS_AVAILABLE_PRODUCT_KEYS). All three reuse the UNBOTHERED book
- * cover (same Drive file / TODO state as UNBOTHERED_COVER_URL).
+ * cover (the same Drive file as UNBOTHERED_COVER_URL).
  *
  * The Workbook's deliverable is a PDF (built separately); its library
  * page carries the cover, price and store link until the in-app
