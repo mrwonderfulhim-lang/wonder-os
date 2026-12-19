@@ -450,9 +450,10 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     product_key: UNBOTHERED_AUDIO_PRODUCT_KEY,
     title: "The Unbothered Audio Experience",
     description:
-      "UNBOTHERED, spoken: the ten principles and The Unbothered " +
-      "Protocol as a guided listening experience — the morning and " +
-      "evening practice, carried in the ear.",
+      "Every chapter of UNBOTHERED read aloud, plus three exclusive " +
+      "breathwork sessions built for The Unbothered Protocol — morning " +
+      "activation, state reset, evening wind-down — and two bonus " +
+      "audios: The Unbothered Man's Prayer and The Reframe Sessions.",
     content_ref: UNBOTHERED_AUDIO_PATH,
     sort_order: 45,
     author: "mrwonderfulhim™",

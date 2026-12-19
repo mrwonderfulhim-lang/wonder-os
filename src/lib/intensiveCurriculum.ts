@@ -76,7 +76,7 @@ const A = (
 export const INTENSIVE_WEEKS: IntensiveWeek[] = [
   {
     week: 1,
-    title: "The Quiet Man's Foundation",
+    title: "Principles 1–3",
     focus:
       "Stop the leaks at the source: the mouth that explains too much, " +
       "the feeling that outruns the standard, and the expectations " +
@@ -143,7 +143,7 @@ export const INTENSIVE_WEEKS: IntensiveWeek[] = [
   },
   {
     week: 2,
-    title: "Production Over Performance",
+    title: "Principles 4–6",
     focus:
       "Redirect the energy: build in silence, give from overflow, and " +
       "draw the perimeter with a clean no.",
@@ -207,7 +207,7 @@ export const INTENSIVE_WEEKS: IntensiveWeek[] = [
   },
   {
     week: 3,
-    title: "The Man Who Stands",
+    title: "Principles 7–9",
     focus:
       "Ship imperfect work, stand in a written truth, and give the " +
       "noise nothing — the identity locks in.",
