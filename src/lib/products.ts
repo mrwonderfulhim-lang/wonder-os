@@ -262,6 +262,53 @@ export const SEVEN_SIGNS_PATH = "/portal/library/7-signs";
 export const SEVEN_SIGNS_COVER_URL =
   "https://drive.google.com/thumbnail?id=1xs6IjkPvkVrfpEYfBUVFx7-RGRkESSwL&sz=w1000";
 
+/* ------------------------------------------------- UNBOTHERED Book
+ *
+ * UNBOTHERED — The Art of Protecting Your Peace in a World That
+ * Never Stops Demanding, by mrwonderfulhim™ (The Heart Reset™ | The
+ * Wonderful YOU). A cinematic guide for men rebuilding identity,
+ * boundaries, and power after loss: ten principles for protecting
+ * your peace, each with its practice and its move, closing with The
+ * Unbothered Protocol — the daily practice that makes peace a skill,
+ * not luck (14,595 words: A Note Before We Begin, Introduction,
+ * Chapters 1–10, The Closing Scene, Your Next Level, About the
+ * Author). Completed and priced $14.99 on Dec 19, 2026 (the
+ * author's call).
+ *
+ * A PAID book: entitlement-gated like the other books (a member needs
+ * a `book-unbothered` entitlement row, granted by a Square purchase
+ * through the webhook or by hand) and NOT in
+ * ALWAYS_AVAILABLE_PRODUCT_KEYS. Entitled members read the full book
+ * in the app at /portal/library/unbothered; everyone else sees the
+ * standard locked card with the store link.
+ *
+ * The catalog row is seeded by
+ * supabase/migrations/202602080014_unbothered.sql (square_item_id null
+ * until the Square listing exists), and — same pattern as EMZ Domain,
+ * Couples Calm, 7 Addictions and 7 Signs — the app also ships the row
+ * as a built-in so the book appears in the library even before that
+ * migration is applied. The database row wins on a key collision; its
+ * display fields (author, collection, price, cover) are code-side
+ * only, so the library page falls back to these built-in values.
+ *
+ * TODO(cover): the cover is served from Google Drive, the same way
+ * the other books' content is served — the UNBOTHERED cover Drive
+ * upload was still in flight when this entry was built (Dec 19,
+ * 2026). Replace UNBOTHERED_COVER_DRIVE_FILE_ID with the real Drive
+ * file ID (shared anyone-with-link) as soon as the upload lands.
+ */
+
+export const UNBOTHERED_PRODUCT_KEY = "book-unbothered";
+
+/** In-app reader page the UNBOTHERED library card opens. */
+export const UNBOTHERED_PATH = "/portal/library/unbothered";
+
+/** TODO(cover): replace with the real Drive file ID once uploaded. */
+export const UNBOTHERED_COVER_DRIVE_FILE_ID = "TODO-UNBOTHERED-COVER";
+
+export const UNBOTHERED_COVER_URL =
+  `https://drive.google.com/thumbnail?id=${UNBOTHERED_COVER_DRIVE_FILE_ID}&sz=w1000`;
+
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
   {
@@ -330,6 +377,21 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     collection: "The Heart Reset™ Series",
     price_label: "$9.99",
     cover_url: SEVEN_SIGNS_COVER_URL,
+  },
+  {
+    product_key: UNBOTHERED_PRODUCT_KEY,
+    title: "UNBOTHERED",
+    description:
+      "The Art of Protecting Your Peace in a World That Never Stops " +
+      "Demanding. Ten principles for the man rebuilding his identity, " +
+      "boundaries, and power after loss — and the daily protocol that " +
+      "makes peace a skill, not luck.",
+    content_ref: UNBOTHERED_PATH,
+    sort_order: 35,
+    author: "mrwonderfulhim™",
+    collection: "The Heart Reset™ | The Wonderful YOU",
+    price_label: "$14.99",
+    cover_url: UNBOTHERED_COVER_URL,
   },
 ];
 
