@@ -20,10 +20,9 @@
 -- webhook, or a manual grant) to open the in-app reader at
 -- /portal/library/unbothered. No entitlement rows are created here.
 --
--- square_item_id is NULL for now: the Square listing is created
--- separately, and its item ID is filled in here before this migration
--- is applied, so the webhook can grant the book automatically on
--- purchase.
+-- square_item_id carries the live Square item ID (listing created
+-- Dec 19, 2026), so the webhook can grant the book automatically on
+-- purchase once this migration is applied.
 --
 -- NOTE: the app also ships this row as a built-in catalog entry
 -- (BUILT_IN_PRODUCTS in src/lib/products.ts) and merges it into the
@@ -42,7 +41,7 @@ values
     'UNBOTHERED',
     'The Art of Protecting Your Peace in a World That Never Stops Demanding. Ten principles for the man rebuilding his identity, boundaries, and power after loss — and the daily protocol that makes peace a skill, not luck.',
     '/portal/library/unbothered',
-    null, -- TODO: Square item ID once the $14.99 listing exists
+    '6XMOAW7QF2K5ST4KEIIB56L5', -- Square item ID (live Dec 19, 2026)
     35
   )
 on conflict (product_key) do update
