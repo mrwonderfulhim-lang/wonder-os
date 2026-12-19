@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import {
+  COUPLES_CALM_PATH,
+  COUPLES_CALM_PRODUCT_KEY,
   EMZ_DOMAIN_PATH,
   EMZ_DOMAIN_PRODUCT_KEY,
   STORE_URL,
@@ -80,7 +82,8 @@ export default function LibraryPage() {
         .map((row) => row.product_key),
     );
     setOwnedKeys(owned);
-    // Built-in products (WonderSafe™, EMZ Domain) are guaranteed by the
+    // Built-in products (WonderSafe™, EMZ Domain, Couples Calm) are
+    // guaranteed by the
     // app itself — merged in here so they show even before their catalog
     // migrations are applied. See src/lib/products.ts. Database rows win
     // the merge but never carry the code-side display fields (author,
@@ -283,10 +286,22 @@ export default function LibraryPage() {
                   </div>
                 )}
 
+                {owned && product.product_key === COUPLES_CALM_PRODUCT_KEY && (
+                  <div className="mt-4">
+                    <Link
+                      href={COUPLES_CALM_PATH}
+                      className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-300"
+                    >
+                      Open the deck
+                    </Link>
+                  </div>
+                )}
+
                 {owned &&
                   links.length === 0 &&
                   product.product_key !== WONDERSAFE_PRODUCT_KEY &&
-                  product.product_key !== EMZ_DOMAIN_PRODUCT_KEY && (
+                  product.product_key !== EMZ_DOMAIN_PRODUCT_KEY &&
+                  product.product_key !== COUPLES_CALM_PRODUCT_KEY && (
                     <p className="mt-4 text-sm text-zinc-400">
                       This one lives in your portal — check your phase tracker
                       on Home, and join us in Community and Live.
