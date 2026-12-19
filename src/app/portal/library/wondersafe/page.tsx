@@ -39,6 +39,48 @@ const PRINCIPLES = [
   },
 ] as const;
 
+/**
+ * WonderSafe™ Audio Anchor Exercises — the five guided breathwork
+ * audios, produced to mrwonderfulhim's production standard and hosted
+ * in the app's public Supabase Storage bucket (app-media). Like
+ * everything on this page, they are free for every member; no
+ * entitlement gates them.
+ */
+const AUDIO_BASE =
+  "https://pvyblktstivpxyxtgwon.supabase.co/storage/v1/object/public/app-media";
+const AUDIO_TRACKS = [
+  {
+    title: "The Brake",
+    purpose: "Panic / Spike / Sleep — 4–7–8",
+    duration: "2:59",
+    src: `${AUDIO_BASE}/the-brake.mp3`,
+  },
+  {
+    title: "The Shift",
+    purpose: "Racing Thoughts / Pressure / Control — Box Breath",
+    duration: "2:55",
+    src: `${AUDIO_BASE}/the-shift.mp3`,
+  },
+  {
+    title: "The Vent",
+    purpose: "Tension / Grief / Overwhelm — Somatic Sighs",
+    duration: "2:35",
+    src: `${AUDIO_BASE}/the-vent.mp3`,
+  },
+  {
+    title: "The Anchor",
+    purpose: "Stability / Calm / Focus — Coherent Breathing",
+    duration: "3:38",
+    src: `${AUDIO_BASE}/the-anchor.mp3`,
+  },
+  {
+    title: "The Sleep Landing",
+    purpose: "Night Anxiety / Insomnia / Mind Replay — Soft 4–7–8",
+    duration: "4:02",
+    src: `${AUDIO_BASE}/the-sleep-landing.mp3`,
+  },
+] as const;
+
 export default function WonderSafePage() {
   const [loadState, setLoadState] = useState<LoadState>("loading");
 
@@ -152,6 +194,45 @@ export default function WonderSafePage() {
                   <p className="mt-1 text-sm leading-relaxed text-zinc-300">
                     {principle.body}
                   </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              Audio Anchors
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              The WonderSafe™ Audio Anchor Exercises — five guided
+              breathwork audios. Press play, follow the breath, and let
+              your nervous system learn safety again at your own pace.
+            </p>
+            <ul className="mt-4 space-y-4">
+              {AUDIO_TRACKS.map((track) => (
+                <li
+                  key={track.src}
+                  className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4"
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-sm font-semibold text-amber-200">
+                      {track.title}
+                    </p>
+                    <p className="text-xs tracking-widest text-zinc-500">
+                      {track.duration}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-zinc-300">
+                    {track.purpose}
+                  </p>
+                  <audio
+                    controls
+                    preload="none"
+                    src={track.src}
+                    className="mt-3 w-full"
+                  >
+                    Your browser does not support the audio element.
+                  </audio>
                 </li>
               ))}
             </ul>
