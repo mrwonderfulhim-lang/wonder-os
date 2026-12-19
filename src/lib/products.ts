@@ -181,6 +181,87 @@ export const COUPLES_CALM_PATH = "/portal/library/couples-calm";
 export const COUPLES_CALM_COVER_URL =
   "https://drive.google.com/thumbnail?id=1rlFJG05gmrR7wjS_voLKmffUrqW2nf1G&sz=w1000";
 
+/* ------------------------------------------------- 7 Addictions Book
+ *
+ * 7 Addictions You Must Break To Become Your Best Self — by
+ * mrwonderfulhim™ (The Wonderful YOU). The seven quiet addictions —
+ * comparison, comfort, quitting, distraction, your phone,
+ * multitasking, and waiting for perfect conditions — and the break
+ * that frees a high-functioning man from each (11,916 words:
+ * Introduction, Chapters 1–8, Closing, back matter). Completed and
+ * priced $14.99 on Dec 19, 2026 (the author's call).
+ *
+ * A PAID book: entitlement-gated like the other books (a member needs
+ * a `book-7-addictions` entitlement row, granted by a Square purchase
+ * through the webhook or by hand) and NOT in
+ * ALWAYS_AVAILABLE_PRODUCT_KEYS. Entitled members read the full book
+ * in the app at /portal/library/7-addictions; everyone else sees the
+ * standard locked card with the store link.
+ *
+ * The catalog row is seeded by
+ * supabase/migrations/202602080012_7_addictions.sql, and — same pattern
+ * as EMZ Domain and Couples Calm — the app also ships the row as a
+ * built-in so the book appears in the library even before that
+ * migration is applied. The database row wins on a key collision; its
+ * display fields (author, collection, price, cover) are code-side
+ * only, so the library page falls back to these built-in values.
+ *
+ * The cover is served from Google Drive, the same way the other
+ * books' content is served (Drive file
+ * 1kG1YudR-L5E_3Uu58eUAGRrBDs95yu-l, shared anyone-with-link,
+ * uploaded Dec 19, 2026).
+ */
+
+export const SEVEN_ADDICTIONS_PRODUCT_KEY = "book-7-addictions";
+
+/** In-app reader page the 7 Addictions library card opens. */
+export const SEVEN_ADDICTIONS_PATH = "/portal/library/7-addictions";
+
+export const SEVEN_ADDICTIONS_COVER_URL =
+  "https://drive.google.com/thumbnail?id=1kG1YudR-L5E_3Uu58eUAGRrBDs95yu-l&sz=w1000";
+
+/* ------------------------------------------------- 7 Signs Book
+ *
+ * 7 Signs You're Still in Survival Mode — And How to Finally Reset
+ * Your Nervous System, by mrwonderfulhim™ (The Heart Reset™ Series —
+ * The Wonder™). Survival mode looks responsible, high-functioning,
+ * reliable — and underneath the performance is a body that never
+ * fully unclenches. The book names the seven signs, explains why you
+ * can't think your way out, and gives the nervous system reset and
+ * the Daily Reset Protocol (11,835 words: Foreword, Chapters 1–10,
+ * Afterword, back matter). Completed and priced $9.99 on Dec 19,
+ * 2026 (the author's call).
+ *
+ * A PAID book: entitlement-gated like the other books (a member needs
+ * a `book-7-signs` entitlement row, granted by a Square purchase
+ * through the webhook or by hand) and NOT in
+ * ALWAYS_AVAILABLE_PRODUCT_KEYS. Entitled members read the full book
+ * in the app at /portal/library/7-signs; everyone else sees the
+ * standard locked card with the store link.
+ *
+ * The catalog row is seeded by
+ * supabase/migrations/202602080013_7_signs.sql (square_item_id null
+ * until the Square listing exists), and — same pattern as EMZ Domain,
+ * Couples Calm and 7 Addictions — the app also ships the row as a
+ * built-in so the book appears in the library even before that
+ * migration is applied. The database row wins on a key collision; its
+ * display fields (author, collection, price, cover) are code-side
+ * only, so the library page falls back to these built-in values.
+ *
+ * The cover is served from Google Drive, the same way the other
+ * books' content is served (Drive file
+ * 1xs6IjkPvkVrfpEYfBUVFx7-RGRkESSwL, shared anyone-with-link,
+ * uploaded Dec 19, 2026).
+ */
+
+export const SEVEN_SIGNS_PRODUCT_KEY = "book-7-signs";
+
+/** In-app reader page the 7 Signs library card opens. */
+export const SEVEN_SIGNS_PATH = "/portal/library/7-signs";
+
+export const SEVEN_SIGNS_COVER_URL =
+  "https://drive.google.com/thumbnail?id=1xs6IjkPvkVrfpEYfBUVFx7-RGRkESSwL&sz=w1000";
+
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
   {
@@ -221,6 +302,34 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     collection: "The Wonderful YOU",
     price_label: "$29",
     cover_url: COUPLES_CALM_COVER_URL,
+  },
+  {
+    product_key: SEVEN_ADDICTIONS_PRODUCT_KEY,
+    title: "7 Addictions You Must Break To Become Your Best Self",
+    description:
+      "The seven quiet addictions — comparison, comfort, quitting, " +
+      "distraction, your phone, multitasking, and waiting for perfect " +
+      "conditions — and the break that frees you from each.",
+    content_ref: SEVEN_ADDICTIONS_PATH,
+    sort_order: 25,
+    author: "mrwonderfulhim™",
+    collection: "The Wonderful YOU",
+    price_label: "$14.99",
+    cover_url: SEVEN_ADDICTIONS_COVER_URL,
+  },
+  {
+    product_key: SEVEN_SIGNS_PRODUCT_KEY,
+    title: "7 Signs You're Still in Survival Mode",
+    description:
+      "And How to Finally Reset Your Nervous System. Seven signs " +
+      "your nervous system is still running on survival — and the " +
+      "reset that teaches your body a new answer.",
+    content_ref: SEVEN_SIGNS_PATH,
+    sort_order: 30,
+    author: "mrwonderfulhim™",
+    collection: "The Heart Reset™ Series",
+    price_label: "$9.99",
+    cover_url: SEVEN_SIGNS_COVER_URL,
   },
 ];
 
