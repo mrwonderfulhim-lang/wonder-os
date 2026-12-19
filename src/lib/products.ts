@@ -291,11 +291,10 @@ export const SEVEN_SIGNS_COVER_URL =
  * display fields (author, collection, price, cover) are code-side
  * only, so the library page falls back to these built-in values.
  *
- * TODO(cover): the cover is served from Google Drive, the same way
- * the other books' content is served — the UNBOTHERED cover Drive
- * upload was still in flight when this entry was built (Dec 19,
- * 2026). Replace UNBOTHERED_COVER_DRIVE_FILE_ID with the real Drive
- * file ID (shared anyone-with-link) as soon as the upload lands.
+ * The cover is served from Google Drive, the same way the other
+ * books' content is served (Drive file
+ * 15if-4LYjEeX9Y9G0O1ZwUEU8COvUD3RH, shared anyone-with-link,
+ * uploaded Dec 19, 2026).
  */
 
 export const UNBOTHERED_PRODUCT_KEY = "book-unbothered";
@@ -303,11 +302,50 @@ export const UNBOTHERED_PRODUCT_KEY = "book-unbothered";
 /** In-app reader page the UNBOTHERED library card opens. */
 export const UNBOTHERED_PATH = "/portal/library/unbothered";
 
-/** TODO(cover): replace with the real Drive file ID once uploaded. */
-export const UNBOTHERED_COVER_DRIVE_FILE_ID = "TODO-UNBOTHERED-COVER";
+export const UNBOTHERED_COVER_DRIVE_FILE_ID =
+  "15if-4LYjEeX9Y9G0O1ZwUEU8COvUD3RH";
 
 export const UNBOTHERED_COVER_URL =
   `https://drive.google.com/thumbnail?id=${UNBOTHERED_COVER_DRIVE_FILE_ID}&sz=w1000`;
+
+/* ------------------------------------------------- UNBOTHERED Suite
+ *
+ * The Unbothered Suite — the three companion products named in the
+ * book's own closing chapter ("Your Next Level"), created Dec 19,
+ * 2026 at the prices the author's manuscript itself carries:
+ *
+ *   - The Unbothered Workbook          $27   (workbook-unbothered)
+ *   - The Unbothered Audio Experience  $47   (audio-unbothered)
+ *   - The Unbothered Intensive         $197  (intensive-unbothered)
+ *
+ * All three are PAID and entitlement-gated like the books (NOT in
+ * ALWAYS_AVAILABLE_PRODUCT_KEYS). All three reuse the UNBOTHERED book
+ * cover (same Drive file / TODO state as UNBOTHERED_COVER_URL).
+ *
+ * The Workbook's deliverable is a PDF (built separately); its library
+ * page carries the cover, price and store link until the in-app
+ * reader lands. The Audio Experience page likewise carries no
+ * players until the audio files and their hosting exist — no dead
+ * players, ever. The Intensive is the 4-week guided container: its
+ * content_ref points at /portal/intensive, where the Intensive Guide
+ * (see src/lib/intensive.ts) walks entitled members through the book,
+ * week by week, to the end.
+ *
+ * The catalog rows are seeded by
+ * supabase/migrations/202602080016_unbothered_suite.sql
+ * (square_item_id null until the Square listings exist), and — same
+ * pattern as the books — the app also ships the rows as built-ins so
+ * they appear in the library even before that migration is applied.
+ */
+
+export const UNBOTHERED_WORKBOOK_PRODUCT_KEY = "workbook-unbothered";
+export const UNBOTHERED_WORKBOOK_PATH = "/portal/library/unbothered-workbook";
+
+export const UNBOTHERED_AUDIO_PRODUCT_KEY = "audio-unbothered";
+export const UNBOTHERED_AUDIO_PATH = "/portal/library/unbothered-audio";
+
+export const UNBOTHERED_INTENSIVE_PRODUCT_KEY = "intensive-unbothered";
+export const UNBOTHERED_INTENSIVE_PATH = "/portal/intensive";
 
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
@@ -391,6 +429,50 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "The Heart Reset™ | The Wonderful YOU",
     price_label: "$14.99",
+    cover_url: UNBOTHERED_COVER_URL,
+  },
+  {
+    product_key: UNBOTHERED_WORKBOOK_PRODUCT_KEY,
+    title: "The Unbothered Workbook",
+    description:
+      "The working companion to UNBOTHERED: the audits, the logs, and " +
+      "the written practices behind all ten principles — the state " +
+      "log, the expectation audit, the results log, the truth " +
+      "document, and The Unbothered Protocol on paper.",
+    content_ref: UNBOTHERED_WORKBOOK_PATH,
+    sort_order: 40,
+    author: "mrwonderfulhim™",
+    collection: "The Unbothered Suite",
+    price_label: "$27",
+    cover_url: UNBOTHERED_COVER_URL,
+  },
+  {
+    product_key: UNBOTHERED_AUDIO_PRODUCT_KEY,
+    title: "The Unbothered Audio Experience",
+    description:
+      "UNBOTHERED, spoken: the ten principles and The Unbothered " +
+      "Protocol as a guided listening experience — the morning and " +
+      "evening practice, carried in the ear.",
+    content_ref: UNBOTHERED_AUDIO_PATH,
+    sort_order: 45,
+    author: "mrwonderfulhim™",
+    collection: "The Unbothered Suite",
+    price_label: "$47",
+    cover_url: UNBOTHERED_COVER_URL,
+  },
+  {
+    product_key: UNBOTHERED_INTENSIVE_PRODUCT_KEY,
+    title: "The Unbothered Intensive",
+    description:
+      "Four weeks inside UNBOTHERED, guided to the end: the ten " +
+      "principles in order, every MOVE assigned and checked in, " +
+      "closing with The Unbothered Protocol installed as a daily " +
+      "practice. Guided in the app by the Intensive Guide.",
+    content_ref: UNBOTHERED_INTENSIVE_PATH,
+    sort_order: 50,
+    author: "mrwonderfulhim™",
+    collection: "The Unbothered Suite",
+    price_label: "$197",
     cover_url: UNBOTHERED_COVER_URL,
   },
 ];
