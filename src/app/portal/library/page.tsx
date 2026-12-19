@@ -9,6 +9,8 @@ import {
   COUPLES_CALM_PRODUCT_KEY,
   EMZ_DOMAIN_PATH,
   EMZ_DOMAIN_PRODUCT_KEY,
+  JOURNEY_PATH,
+  JOURNEY_PRODUCT_KEY,
   SEVEN_ADDICTIONS_PATH,
   SEVEN_ADDICTIONS_PRODUCT_KEY,
   SEVEN_SIGNS_PATH,
@@ -332,6 +334,17 @@ export default function LibraryPage() {
                   </div>
                 )}
 
+                {owned && product.product_key === JOURNEY_PRODUCT_KEY && (
+                  <div className="mt-4">
+                    <Link
+                      href={JOURNEY_PATH}
+                      className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-300"
+                    >
+                      Read in the app
+                    </Link>
+                  </div>
+                )}
+
                 {owned &&
                   product.product_key === UNBOTHERED_WORKBOOK_PRODUCT_KEY && (
                     <div className="mt-4">
@@ -387,6 +400,7 @@ export default function LibraryPage() {
                   product.product_key !== SEVEN_ADDICTIONS_PRODUCT_KEY &&
                   product.product_key !== SEVEN_SIGNS_PRODUCT_KEY &&
                   product.product_key !== UNBOTHERED_PRODUCT_KEY &&
+                  product.product_key !== JOURNEY_PRODUCT_KEY &&
                   product.product_key !== UNBOTHERED_WORKBOOK_PRODUCT_KEY &&
                   product.product_key !== UNBOTHERED_AUDIO_PRODUCT_KEY &&
                   product.product_key !== UNBOTHERED_INTENSIVE_PRODUCT_KEY && (
