@@ -324,9 +324,10 @@ export const UNBOTHERED_COVER_URL =
  *
  * The Workbook's deliverable is a PDF (built separately); its library
  * page carries the cover, price and store link until the in-app
- * reader lands. The Audio Experience page likewise carries no
- * players until the audio files and their hosting exist — no dead
- * players, ever. The Intensive is the 4-week guided container: its
+ * reader lands. The Audio Experience's listening room is live:
+ * owners get in-app players for every track, hosted in the public
+ * Supabase Storage bucket (app-media) under `unbothered-audio/`.
+ * The Intensive is the 4-week guided container: its
  * content_ref points at /portal/intensive, where the Intensive Guide
  * (see src/lib/intensive.ts) walks entitled members through the book,
  * week by week, to the end.
@@ -346,6 +347,56 @@ export const UNBOTHERED_AUDIO_PATH = "/portal/library/unbothered-audio";
 
 export const UNBOTHERED_INTENSIVE_PRODUCT_KEY = "intensive-unbothered";
 export const UNBOTHERED_INTENSIVE_PATH = "/portal/intensive";
+
+/* --------------------------------------- Journey Into The Wonder™
+ *
+ * Journey Into The Wonder™ — The Wonder™ Series, Book One, by
+ * mrwonderfulhim™. A self-mastery manuscript for the overwhelmed,
+ * the burnout, and every soul who forgot how extraordinary they
+ * are: The Wonder™ Philosophy and the LOAD™ Method as the
+ * foundation, then twelve chapters through S.I.G.N.™, The Heart
+ * Reset™, breathwork, Human Design, astrology, BioHacking, NLP and
+ * G.L.I.M.P.S.E.™ — with the W.I.R.E.™ Framework carried over from
+ * The Heart Reset™ — closing in WonderWork™, fifty-plus practices
+ * that make the journey daily (17,154 words, 19 sections). Priced
+ * $24.99 on Dec 19, 2026 — the flagship Book One price, the
+ * author's call.
+ *
+ * A PAID book: entitlement-gated like the other books (a member
+ * needs a `book-journey-into-the-wonder` entitlement row, granted
+ * by a Square purchase through the webhook or by hand) and NOT in
+ * ALWAYS_AVAILABLE_PRODUCT_KEYS. Entitled members read the full
+ * book in the app at /portal/library/journey-into-the-wonder;
+ * everyone else sees the standard locked card with the store link.
+ *
+ * The catalog row is seeded by
+ * supabase/migrations/202602080017_journey_into_the_wonder.sql
+ * (square_item_id null until the Square listing's ID is supplied),
+ * and — same pattern as EMZ Domain, Couples Calm, 7 Addictions,
+ * 7 Signs and UNBOTHERED — the app also ships the row as a built-in
+ * so the book appears in the library even before that migration is
+ * applied. The database row wins on a key collision; its display
+ * fields (author, collection, price, cover) are code-side only, so
+ * the library page falls back to these built-in values.
+ *
+ * The cover follows the same Google Drive pattern as the other
+ * books. TODO: the Drive upload of journey-cover.jpg is being
+ * handled separately — drop its file ID into
+ * JOURNEY_COVER_DRIVE_FILE_ID below when it lands; until then the
+ * cover URL carries the placeholder ID and the library card shows
+ * Drive's placeholder response instead of the artwork.
+ */
+
+export const JOURNEY_PRODUCT_KEY = "book-journey-into-the-wonder";
+
+/** In-app reader page the Journey Into The Wonder™ card opens. */
+export const JOURNEY_PATH = "/portal/library/journey-into-the-wonder";
+
+export const JOURNEY_COVER_DRIVE_FILE_ID =
+  "TODO-JOURNEY-COVER-DRIVE-FILE-ID";
+
+export const JOURNEY_COVER_URL =
+  `https://drive.google.com/thumbnail?id=${JOURNEY_COVER_DRIVE_FILE_ID}&sz=w1000`;
 
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
@@ -430,6 +481,22 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     collection: "The Heart Reset™ | The Wonderful YOU",
     price_label: "$14.99",
     cover_url: UNBOTHERED_COVER_URL,
+  },
+  {
+    product_key: JOURNEY_PRODUCT_KEY,
+    title: "Journey Into The Wonder™",
+    description:
+      "You were never lost. You only forgot. The flagship Book One " +
+      "of The Wonder™ Series: The Wonder™ Philosophy, LOAD™, " +
+      "S.I.G.N.™, W.I.R.E.™ and G.L.I.M.P.S.E.™ — breathwork, Human " +
+      "Design, astrology, BioHacking and NLP woven into one journey " +
+      "back to the place you have always been.",
+    content_ref: JOURNEY_PATH,
+    sort_order: 36,
+    author: "mrwonderfulhim™",
+    collection: "The Wonder™ Series",
+    price_label: "$24.99",
+    cover_url: JOURNEY_COVER_URL,
   },
   {
     product_key: UNBOTHERED_WORKBOOK_PRODUCT_KEY,

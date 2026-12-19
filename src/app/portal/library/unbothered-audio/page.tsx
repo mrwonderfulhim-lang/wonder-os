@@ -18,16 +18,159 @@ type LoadState = "loading" | "ready" | "locked" | "setup";
  * of The Unbothered Suite (created Dec 19, 2026 at the price the
  * author's own manuscript carries).
  *
- * The audio files are produced separately and their in-app hosting
- * lands with them; until then this page is the product's home in
- * the library and deliberately carries NO players — a player that
- * points at nothing is worse than none. Owners see their ownership
- * confirmed; everyone else sees the standard locked state with the
- * cover, the price and the store link. Access is entitlement-gated
- * like the other paid products: a member needs an
+ * The audio files are hosted in the app's public Supabase Storage
+ * bucket (app-media) under the `unbothered-audio/` prefix — the same
+ * pattern as the WonderSafe™ Audio Anchors. Access is
+ * entitlement-gated like the other paid products: a member needs an
  * `audio-unbothered` entitlement row (Square purchase via the
- * webhook, or a manual grant).
+ * webhook, or a manual grant) to see the listening room. Owners get
+ * the full player experience — the book chapter by chapter, the
+ * full-book single file, the three Unbothered Protocol breathwork
+ * sessions, and the two bonus audios. Everyone else sees the
+ * standard locked state with the cover, the price and the store
+ * link, exactly as the other products behave.
  */
+const AUDIO_BASE =
+  "https://pvyblktstivpxyxtgwon.supabase.co/storage/v1/object/public/app-media/unbothered-audio";
+
+type Track = {
+  title: string;
+  detail?: string;
+  duration: string;
+  src: string;
+};
+
+const BOOK_TRACKS: Track[] = [
+  {
+    title: "A Note Before We Begin",
+    duration: "3:25",
+    src: `${AUDIO_BASE}/note.mp3`,
+  },
+  {
+    title: "Introduction",
+    detail: "Peace Is a Skill. Not Luck.",
+    duration: "4:26",
+    src: `${AUDIO_BASE}/intro.mp3`,
+  },
+  {
+    title: "Chapter 1 — Say Less. Move with Intention.",
+    duration: "9:39",
+    src: `${AUDIO_BASE}/ch01.mp3`,
+  },
+  {
+    title: "Chapter 2 — Don't Let Feelings Override Your Standards",
+    duration: "9:50",
+    src: `${AUDIO_BASE}/ch02.mp3`,
+  },
+  {
+    title: "Chapter 3 — Lower Your Dependence. Not Your Standards.",
+    duration: "8:52",
+    src: `${AUDIO_BASE}/ch03.mp3`,
+  },
+  {
+    title: "Chapter 4 — Let Your Results Do the Talking",
+    duration: "8:13",
+    src: `${AUDIO_BASE}/ch04.mp3`,
+  },
+  {
+    title: "Chapter 5 — Stop People-Pleasing",
+    duration: "10:42",
+    src: `${AUDIO_BASE}/ch05.mp3`,
+  },
+  {
+    title: "Chapter 6 — Learn to Say No Without a Sermon",
+    duration: "9:57",
+    src: `${AUDIO_BASE}/ch06.mp3`,
+  },
+  {
+    title: "Chapter 7 — Progress Over Perfection. Always.",
+    duration: "8:57",
+    src: `${AUDIO_BASE}/ch07.mp3`,
+  },
+  {
+    title: "Chapter 8 — Stand Firm in Your Truth",
+    duration: "8:44",
+    src: `${AUDIO_BASE}/ch08.mp3`,
+  },
+  {
+    title: "Chapter 9 — Your Haters Are Your Fans",
+    duration: "9:21",
+    src: `${AUDIO_BASE}/ch09.mp3`,
+  },
+  {
+    title: "Chapter 10 — The Unbothered Protocol",
+    duration: "11:19",
+    src: `${AUDIO_BASE}/ch10.mp3`,
+  },
+  {
+    title: "Closing",
+    duration: "4:35",
+    src: `${AUDIO_BASE}/closing.mp3`,
+  },
+];
+
+const FULL_BOOK_TRACK: Track = {
+  title: "UNBOTHERED — The Full Book",
+  detail: "Every chapter, one file, start to finish.",
+  duration: "1:48:00",
+  src: `${AUDIO_BASE}/audiobook-full.mp3`,
+};
+
+const BREATHWORK_TRACKS: Track[] = [
+  {
+    title: "Morning Activation",
+    detail: "Begin the day unbothered — breath first, then the day.",
+    duration: "3:10",
+    src: `${AUDIO_BASE}/morning-activation.mp3`,
+  },
+  {
+    title: "State Reset",
+    detail: "For the moment something tries to pull you out of yourself.",
+    duration: "3:14",
+    src: `${AUDIO_BASE}/state-reset.mp3`,
+  },
+  {
+    title: "Evening Wind-Down",
+    detail: "Set the day down. Peace is the last word.",
+    duration: "3:19",
+    src: `${AUDIO_BASE}/evening-winddown.mp3`,
+  },
+];
+
+const BONUS_TRACKS: Track[] = [
+  {
+    title: "The Unbothered Man's Prayer",
+    duration: "3:01",
+    src: `${AUDIO_BASE}/the-unbothered-mans-prayer.mp3`,
+  },
+  {
+    title: "The Reframe Sessions",
+    duration: "4:55",
+    src: `${AUDIO_BASE}/the-reframe-sessions.mp3`,
+  },
+];
+
+function TrackRow({ track }: { track: Track }) {
+  return (
+    <li className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm font-semibold text-amber-200">{track.title}</p>
+        <p className="text-xs tracking-widest text-zinc-500">
+          {track.duration}
+        </p>
+      </div>
+      {track.detail && (
+        <p className="mt-1 text-sm leading-relaxed text-zinc-300">
+          {track.detail}
+        </p>
+      )}
+      <audio controls preload="none" src={track.src} className="mt-3 w-full">
+        Your browser does not support the audio element.
+      </audio>
+    </li>
+  );
+}
+
 export default function UnbotheredAudioPage() {
   const [loadState, setLoadState] = useState<LoadState>("loading");
 
@@ -120,10 +263,11 @@ export default function UnbotheredAudioPage() {
               </h2>
               <p className="mt-1 text-sm text-zinc-400">by mrwonderfulhim™</p>
               <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-                The ten principles and The Unbothered Protocol as a guided
-                listening experience — the book carried in the ear, and
-                the morning and evening practice spoken aloud, the way
-                the practice was built to be heard.
+                Every chapter of UNBOTHERED read aloud, plus three
+                exclusive breathwork sessions built for The Unbothered
+                Protocol — morning activation, state reset, evening
+                wind-down — and two bonus audios: The Unbothered
+                Man&apos;s Prayer and The Reframe Sessions.
               </p>
               {loadState === "locked" ? (
                 <>
@@ -144,20 +288,71 @@ export default function UnbotheredAudioPage() {
                   </p>
                 </>
               ) : (
-                <>
-                  <p className="mt-4 text-sm font-medium text-emerald-300">
-                    ✓ The Audio Experience is yours.
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                    Your listening files are delivered to the email on
-                    your account — and the in-app listening room opens
-                    here as soon as the audio lands in the app.
-                  </p>
-                </>
+                <p className="mt-4 text-sm font-medium text-emerald-300">
+                  ✓ The Audio Experience is yours. Press play below.
+                </p>
               )}
             </div>
           </div>
         </section>
+      )}
+
+      {loadState === "ready" && (
+        <div className="mt-6 space-y-4 pb-4">
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              The Full Book — One File
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              The whole book in a single listen, for the drive, the
+              walk, the long quiet.
+            </p>
+            <ul className="mt-4 space-y-4">
+              <TrackRow track={FULL_BOOK_TRACK} />
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              The Book, Chapter by Chapter
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              Take it one principle at a time. The practice lands
+              differently when it is heard.
+            </p>
+            <ol className="mt-4 space-y-4">
+              {BOOK_TRACKS.map((track) => (
+                <TrackRow key={track.src} track={track} />
+              ))}
+            </ol>
+          </section>
+
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              Breathwork Sessions
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              Three guided sessions built for The Unbothered Protocol —
+              morning, mid-storm, and night.
+            </p>
+            <ul className="mt-4 space-y-4">
+              {BREATHWORK_TRACKS.map((track) => (
+                <TrackRow key={track.src} track={track} />
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <h2 className="text-lg font-medium text-zinc-100">
+              Bonus Audios
+            </h2>
+            <ul className="mt-4 space-y-4">
+              {BONUS_TRACKS.map((track) => (
+                <TrackRow key={track.src} track={track} />
+              ))}
+            </ul>
+          </section>
+        </div>
       )}
 
       <p className="pt-10 text-center">
