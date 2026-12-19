@@ -75,6 +75,16 @@ export const WONDERSAFE_PRODUCT_KEY = "wondersafe";
 /** In-app page the WonderSafe™ library card opens. */
 export const WONDERSAFE_PATH = "/portal/library/wondersafe";
 
+/**
+ * WonderSafe™ cover — the Heart Reset™ Breathwork Emotional Wheel,
+ * rebuilt clean (letter-perfect text) on Dec 19, 2026 and approved by
+ * mrwonderfulhim as the WonderSafe™ cover. Served from Google Drive
+ * like the other books' content (Drive file
+ * 1HI5hi0P4gGODUDLQsLw3sheVAZf2E_NL, shared anyone-with-link).
+ */
+export const WONDERSAFE_COVER_URL =
+  "https://drive.google.com/thumbnail?id=1HI5hi0P4gGODUDLQsLw3sheVAZf2E_NL&sz=w1000";
+
 /** Product keys every signed-in member holds automatically (free items). */
 export const ALWAYS_AVAILABLE_PRODUCT_KEYS: readonly string[] = [
   WONDERSAFE_PRODUCT_KEY,
@@ -135,6 +145,42 @@ export const EMZ_DOMAIN_PATH = "/portal/library/emz-domain";
 export const EMZ_DOMAIN_COVER_URL =
   "https://drive.google.com/thumbnail?id=13pLxkYf_YnhNT_hn0ovE5HFtmd2GhLHc&sz=w1000";
 
+/* ------------------------------------------------- Couples Calm Deck
+ *
+ * The Couples Calm Card Deck — 52 cards for connection, regulation &
+ * repair in under 5 minutes, by mrwonderfulhim™ (The Wonderful YOU).
+ * Four color-coded categories of 13 cards each — REGULATE (green),
+ * REVEAL (blue), REPAIR (gold), RECONNECT (red) — plus a how-to-use
+ * intro card. Priced $29 in the author's own product doc (Dec 19,
+ * 2026).
+ *
+ * A PAID product: entitlement-gated like the other paid products (a
+ * member needs a `deck-couples-calm` entitlement row, granted by a
+ * Square purchase through the webhook or by hand) and NOT in
+ * ALWAYS_AVAILABLE_PRODUCT_KEYS. Entitled members play the deck in the
+ * app at /portal/library/couples-calm (one card at a time, category
+ * jump, random draw); everyone else sees the standard locked card.
+ *
+ * The catalog row is seeded by
+ * supabase/migrations/202602080011_couples_calm.sql (square_item_id null
+ * until the Square listing exists), and the app also ships the row as
+ * a built-in so the deck appears in the library even before that
+ * migration is applied — same pattern as EMZ Domain. The database row
+ * wins on a key collision; display fields stay code-side.
+ *
+ * The cover is served from Google Drive (Drive file
+ * 1rlFJG05gmrR7wjS_voLKmffUrqW2nf1G, shared anyone-with-link, uploaded
+ * Dec 19, 2026).
+ */
+
+export const COUPLES_CALM_PRODUCT_KEY = "deck-couples-calm";
+
+/** In-app deck page the Couples Calm library card opens. */
+export const COUPLES_CALM_PATH = "/portal/library/couples-calm";
+
+export const COUPLES_CALM_COVER_URL =
+  "https://drive.google.com/thumbnail?id=1rlFJG05gmrR7wjS_voLKmffUrqW2nf1G&sz=w1000";
+
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
   {
@@ -146,6 +192,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
       "while changing.",
     content_ref: WONDERSAFE_PATH,
     sort_order: 5,
+    cover_url: WONDERSAFE_COVER_URL,
   },
   {
     product_key: EMZ_DOMAIN_PRODUCT_KEY,
@@ -160,6 +207,20 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     collection: "The Wonder™ Literary Collection",
     price_label: "$19.99",
     cover_url: EMZ_DOMAIN_COVER_URL,
+  },
+  {
+    product_key: COUPLES_CALM_PRODUCT_KEY,
+    title: "Couples Calm Card Deck",
+    description:
+      "52 cards for connection, regulation & repair in under 5 minutes. " +
+      "Regulation first, conversation second. Four color-coded " +
+      "categories: Regulate, Reveal, Repair, Reconnect.",
+    content_ref: COUPLES_CALM_PATH,
+    sort_order: 20,
+    author: "mrwonderfulhim™",
+    collection: "The Wonderful YOU",
+    price_label: "$29",
+    cover_url: COUPLES_CALM_COVER_URL,
   },
 ];
 

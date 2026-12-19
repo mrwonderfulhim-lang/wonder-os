@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
+import { WONDERSAFE_COVER_URL } from "@/lib/products";
 import { PortalNav } from "@/components/PortalNav";
 
 type LoadState = "loading" | "ready" | "setup";
@@ -71,6 +72,12 @@ export default function WonderSafePage() {
           from day one, free, always.
         </p>
         <PortalNav />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={WONDERSAFE_COVER_URL}
+          alt="WonderSafe™ — Heart Reset™ Breathwork Emotional Wheel cover"
+          className="mx-auto mt-8 w-full max-w-sm rounded-2xl border border-amber-900/50 shadow-lg"
+        />
       </header>
 
       {loadState === "loading" && (
