@@ -6,10 +6,13 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import { resolveUserRole } from "@/lib/portal";
+import { profileMap, type MemberProfile } from "@/lib/social";
 import { PortalNav } from "@/components/PortalNav";
+import { MemberAvatar } from "@/components/MemberAvatar";
 
 type Channel = "general" | "retention";
 type LoadState = "loading" | "ready" | "setup";
@@ -67,6 +70,9 @@ export default function CommunityPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
   const [names, setNames] = useState<Map<string, string>>(new Map());
+  const [profiles, setProfiles] = useState<Map<string, MemberProfile>>(
+    new Map(),
+  );
   const [draft, setDraft] = useState("");
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [posting, setPosting] = useState(false);
@@ -82,7 +88,7 @@ export default function CommunityPage() {
         return;
       }
 
-      const [role, entitlementResult, postsResult, namesResult] =
+      const [role, entitlementResult, postsResult, namesResult, profilesResult] =
         await Promise.all([
           resolveUserRole(supabase, currentUser),
           supabase
@@ -98,6 +104,7 @@ export default function CommunityPage() {
             .order("created_at", { ascending: false })
             .limit(50),
           supabase.rpc("member_display_names"),
+          supabase.rpc("member_profiles"),
         ]);
 
       if (postsResult.error) {
@@ -123,6 +130,14 @@ export default function CommunityPage() {
               .filter((row) => row.display_name)
               .map((row) => [row.id, row.display_name as string]),
           ),
+        );
+      }
+
+      // Full member profiles (avatars) for the byline links. Falls back
+      // silently to names-only when the social layer is not live yet.
+      if (!profilesResult.error && Array.isArray(profilesResult.data)) {
+        setProfiles(
+          profileMap(profilesResult.data as MemberProfile[]),
         );
       }
 
@@ -371,26 +386,41 @@ export default function CommunityPage() {
                       : "rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5"
                 }
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-sm font-medium text-zinc-200">
-                    {isWondrissa(names, post.author_id) ? (
-                      <>
-                        <span className="font-semibold text-amber-200">
-                          Wondrissa
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <MemberAvatar
+                      profile={profiles.get(post.author_id)}
+                      size="sm"
+                      link={profiles.has(post.author_id)}
+                    />
+                    <p className="text-sm font-medium text-zinc-200">
+                      {isWondrissa(names, post.author_id) ? (
+                        <>
+                          <Link
+                            href={`/portal/members/${post.author_id}`}
+                            className="font-semibold text-amber-200 transition hover:text-amber-100"
+                          >
+                            Wondrissa
+                          </Link>
+                          <span className="ml-2 rounded-full border border-amber-500/60 bg-amber-500/10 px-2 py-0.5 text-[11px] tracking-wide text-amber-200 uppercase">
+                            ✨ Wonder OS Guide
+                          </span>
+                        </>
+                      ) : (
+                        <Link
+                          href={`/portal/members/${post.author_id}`}
+                          className="transition hover:text-amber-200"
+                        >
+                          {byline(names, post.author_id)}
+                        </Link>
+                      )}
+                      {post.pinned && (
+                        <span className="ml-2 rounded-full border border-amber-500/60 px-2 py-0.5 text-[11px] tracking-wide text-amber-200 uppercase">
+                          Pinned
                         </span>
-                        <span className="ml-2 rounded-full border border-amber-500/60 bg-amber-500/10 px-2 py-0.5 text-[11px] tracking-wide text-amber-200 uppercase">
-                          ✨ Wonder OS Guide
-                        </span>
-                      </>
-                    ) : (
-                      byline(names, post.author_id)
-                    )}
-                    {post.pinned && (
-                      <span className="ml-2 rounded-full border border-amber-500/60 px-2 py-0.5 text-[11px] tracking-wide text-amber-200 uppercase">
-                        Pinned
-                      </span>
-                    )}
-                  </p>
+                      )}
+                    </p>
+                  </div>
                   <p className="text-xs text-zinc-500">
                     {formatWhen(post.created_at)}
                   </p>
@@ -424,9 +454,19 @@ export default function CommunityPage() {
                   <ul className="space-y-2.5">
                     {(commentsByPost.get(post.id) ?? []).map((comment) => (
                       <li key={comment.id} className="text-sm">
-                        <span className="font-medium text-zinc-300">
+                        <span className="mr-1.5 inline-block align-middle">
+                          <MemberAvatar
+                            profile={profiles.get(comment.author_id)}
+                            size="sm"
+                            link={profiles.has(comment.author_id)}
+                          />
+                        </span>
+                        <Link
+                          href={`/portal/members/${comment.author_id}`}
+                          className="font-medium text-zinc-300 transition hover:text-amber-200"
+                        >
                           {byline(names, comment.author_id)}
-                        </span>{" "}
+                        </Link>{" "}
                         <span className="text-zinc-500">
                           · {formatWhen(comment.created_at)}
                         </span>

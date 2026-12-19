@@ -38,6 +38,7 @@ export default function PortalPage() {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [profileIncomplete, setProfileIncomplete] = useState(false);
 
   const loadData = useCallback(async (currentUser: User) => {
     const supabase = getSupabaseAuthClient();
@@ -72,6 +73,19 @@ export default function PortalPage() {
     );
     setCheckins(checkinsResult.data ?? []);
     setLoadState("ready");
+
+    // Best-effort: is this member's public profile still bare (no photo
+    // or no bio)? Drives the "make it yours" prompt below. Missing
+    // columns (social migration not applied yet) → no prompt, no noise.
+    const { data: profileRow, error: profileError } = await supabase
+      .from("profiles")
+      .select("bio, avatar_url")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+    if (!profileError && profileRow) {
+      const row = profileRow as { bio: string | null; avatar_url: string | null };
+      setProfileIncomplete(!row.bio || !row.avatar_url);
+    }
 
     // Best-effort: the next live session (RLS already filters to the
     // audiences this client may see). Absent table/rows → no card.
@@ -224,6 +238,23 @@ export default function PortalPage() {
                 className="mt-5 inline-block rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-300"
               >
                 Say hello in the Community
+              </Link>
+            </section>
+          )}
+
+          {profileIncomplete && (
+            <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 text-center">
+              <p className="text-sm leading-relaxed text-zinc-300">
+                The family can find you now — members have profiles,
+                friends, and private messages. Add your photo and a few
+                honest lines so a brother knows who he&apos;s walking
+                with.
+              </p>
+              <Link
+                href="/portal/profile"
+                className="mt-4 inline-block rounded-lg border border-amber-500/60 px-4 py-2.5 text-sm font-medium text-amber-200 transition hover:bg-amber-500/10"
+              >
+                Complete my profile
               </Link>
             </section>
           )}
