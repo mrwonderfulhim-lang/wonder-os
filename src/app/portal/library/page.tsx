@@ -5,9 +5,12 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import {
+  EMZ_DOMAIN_PATH,
+  EMZ_DOMAIN_PRODUCT_KEY,
   STORE_URL,
   WONDERSAFE_PATH,
   WONDERSAFE_PRODUCT_KEY,
+  builtInProductFor,
   contentLinksFor,
   drivePreviewUrl,
   driveViewUrl,
@@ -22,6 +25,13 @@ interface Product {
   description: string;
   content_ref: string | null;
   sort_order: number;
+  /** Code-side display fields — present on built-in rows, and filled in
+   * from the built-in entry when a database row (which never carries
+   * them) wins the catalog merge. */
+  author?: string;
+  collection?: string;
+  price_label?: string;
+  cover_url?: string;
 }
 
 interface Entitlement {
@@ -70,10 +80,26 @@ export default function LibraryPage() {
         .map((row) => row.product_key),
     );
     setOwnedKeys(owned);
-    // Built-in free products (WonderSafe™) are guaranteed by the app
-    // itself — merged in here so they show even before their catalog
-    // migration is applied. See src/lib/products.ts.
-    setProducts(mergeCatalogProducts((productsResult.data ?? []) as Product[]));
+    // Built-in products (WonderSafe™, EMZ Domain) are guaranteed by the
+    // app itself — merged in here so they show even before their catalog
+    // migrations are applied. See src/lib/products.ts. Database rows win
+    // the merge but never carry the code-side display fields (author,
+    // collection, price, cover), so those are filled back in from the
+    // built-in entry here.
+    const merged = mergeCatalogProducts(
+      (productsResult.data ?? []) as Product[],
+    ).map((product) => {
+      const builtIn = builtInProductFor(product.product_key);
+      if (!builtIn) return product;
+      return {
+        ...product,
+        author: product.author ?? builtIn.author,
+        collection: product.collection ?? builtIn.collection,
+        price_label: product.price_label ?? builtIn.price_label,
+        cover_url: product.cover_url ?? builtIn.cover_url,
+      };
+    });
+    setProducts(merged);
     setLoadState("ready");
   }, []);
 
@@ -153,10 +179,28 @@ export default function LibraryPage() {
                 }
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  {product.cover_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.cover_url}
+                      alt={`${product.title} — cover`}
+                      className="w-20 shrink-0 rounded-md border border-zinc-800 shadow"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    {product.collection && (
+                      <p className="text-[0.65rem] font-semibold tracking-[0.25em] text-amber-400/90 uppercase">
+                        {product.collection}
+                      </p>
+                    )}
                     <h2 className="text-lg font-medium text-zinc-100">
                       {product.title}
                     </h2>
+                    {product.author && (
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        by {product.author}
+                      </p>
+                    )}
                     <p className="mt-1 text-sm text-zinc-400">
                       {product.description}
                     </p>
@@ -166,14 +210,21 @@ export default function LibraryPage() {
                       In your library
                     </span>
                   ) : (
-                    <a
-                      href={STORE_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-amber-400 px-4 py-1.5 text-xs font-semibold text-black transition hover:bg-amber-300"
-                    >
-                      Get it in the store
-                    </a>
+                    <div className="flex flex-col items-end gap-1.5">
+                      <a
+                        href={STORE_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full bg-amber-400 px-4 py-1.5 text-xs font-semibold text-black transition hover:bg-amber-300"
+                      >
+                        Get it in the store
+                      </a>
+                      {product.price_label && (
+                        <span className="text-xs font-medium text-amber-200">
+                          {product.price_label}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 
@@ -221,9 +272,21 @@ export default function LibraryPage() {
                   </div>
                 )}
 
+                {owned && product.product_key === EMZ_DOMAIN_PRODUCT_KEY && (
+                  <div className="mt-4">
+                    <Link
+                      href={EMZ_DOMAIN_PATH}
+                      className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-300"
+                    >
+                      Read in the app
+                    </Link>
+                  </div>
+                )}
+
                 {owned &&
                   links.length === 0 &&
-                  product.product_key !== WONDERSAFE_PRODUCT_KEY && (
+                  product.product_key !== WONDERSAFE_PRODUCT_KEY &&
+                  product.product_key !== EMZ_DOMAIN_PRODUCT_KEY && (
                     <p className="mt-4 text-sm text-zinc-400">
                       This one lives in your portal — check your phase tracker
                       on Home, and join us in Community and Live.

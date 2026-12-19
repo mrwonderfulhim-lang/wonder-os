@@ -90,7 +90,50 @@ export interface CatalogProduct {
   description: string;
   content_ref: string | null;
   sort_order: number;
+  /** Code-side display fields (the store_products catalog carries no
+   * prices by design — see migration 202602080004 — so price, author,
+   * collection and cover live here for built-in rows that need them). */
+  author?: string;
+  collection?: string;
+  price_label?: string;
+  cover_url?: string;
 }
+
+/* ------------------------------------------------------- EMZ Domain
+ *
+ * EMZ Domain: The Control Protocol — Book One of The Wonder™ Literary
+ * Collection, mrwonderfulhim™'s dark psychological thriller (46,627
+ * words: Prologue, 69 chapters, Epilogue). Completed and priced $19.99
+ * on Dec 19, 2026 (the author's call).
+ *
+ * Unlike WonderSafe™ this is a PAID book: it is entitlement-gated like
+ * the other books (a member needs a `book-emz-domain` entitlement row,
+ * granted by a Square purchase through the webhook or by hand) and it
+ * is NOT in ALWAYS_AVAILABLE_PRODUCT_KEYS. Entitled members read the
+ * full manuscript in the app at /portal/library/emz-domain; everyone
+ * else sees the standard locked card with the store link.
+ *
+ * The catalog row is seeded by
+ * supabase/migrations/202602080010_emz_domain.sql (square_item_id null
+ * until the Square listing exists), and — same pattern as WonderSafe™ —
+ * the app also ships the row as a built-in so the book appears in the
+ * library even before that migration is applied. The database row wins
+ * on a key collision; its display fields (author, collection, price,
+ * cover) are code-side only, so the library page falls back to these
+ * built-in values for them.
+ *
+ * The cover is served from Google Drive, the same way the other books'
+ * content is served (Drive file 13pLxkYf_YnhNT_hn0ovE5HFtmd2GhLHc,
+ * shared anyone-with-link, uploaded Dec 19, 2026).
+ */
+
+export const EMZ_DOMAIN_PRODUCT_KEY = "book-emz-domain";
+
+/** In-app reader page the EMZ Domain library card opens. */
+export const EMZ_DOMAIN_PATH = "/portal/library/emz-domain";
+
+export const EMZ_DOMAIN_COVER_URL =
+  "https://drive.google.com/thumbnail?id=13pLxkYf_YnhNT_hn0ovE5HFtmd2GhLHc&sz=w1000";
 
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
@@ -104,7 +147,33 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     content_ref: WONDERSAFE_PATH,
     sort_order: 5,
   },
+  {
+    product_key: EMZ_DOMAIN_PRODUCT_KEY,
+    title: "EMZ Domain: The Control Protocol",
+    description:
+      "A dark psychological thriller — EMZ built the Domain on control; " +
+      "mrwonderfulhim™ is the one man who can read the architecture " +
+      "behind it. Book One.",
+    content_ref: EMZ_DOMAIN_PATH,
+    sort_order: 15,
+    author: "mrwonderfulhim™",
+    collection: "The Wonder™ Literary Collection",
+    price_label: "$19.99",
+    cover_url: EMZ_DOMAIN_COVER_URL,
+  },
 ];
+
+/**
+ * The built-in catalog entry for a product key, if one exists. Used for
+ * code-side display fields (author, collection, price, cover): database
+ * rows never carry them, so the library falls back to the built-in
+ * values even when the database row wins the merge.
+ */
+export function builtInProductFor(
+  productKey: string,
+): CatalogProduct | undefined {
+  return BUILT_IN_PRODUCTS.find((p) => p.product_key === productKey);
+}
 
 /**
  * Merge the database catalog with the app's built-in rows: any built-in
