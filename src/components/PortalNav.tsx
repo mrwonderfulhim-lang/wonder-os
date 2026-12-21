@@ -8,7 +8,9 @@ import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 const LINKS = [
   { href: "/portal", label: "Home" },
   { href: "/portal/coach", label: "Coach" },
+  { href: "/portal/intensive", label: "Intensive" },
   { href: "/portal/library", label: "My Library" },
+  { href: "/portal/music", label: "Music" },
   { href: "/portal/community", label: "Community" },
   { href: "/portal/members", label: "Members" },
   { href: "/portal/messages", label: "Messages" },

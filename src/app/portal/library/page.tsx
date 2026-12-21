@@ -178,6 +178,27 @@ export default function LibraryPage() {
 
       {loadState === "ready" && (
         <div className="mt-10 space-y-4 pb-16">
+          <section className="rounded-2xl border border-amber-500/60 bg-zinc-900/60 p-6">
+            <p className="text-[0.65rem] font-semibold tracking-[0.25em] text-amber-400/90 uppercase">
+              Free for every member
+            </p>
+            <h2 className="mt-1 text-lg font-medium text-zinc-100">
+              Music by mrwonderfulhim™
+            </h2>
+            <p className="mt-1 text-sm text-zinc-400">
+              The sound of the Reset — every track written from the
+              journey. Stream them all in the Music room.
+            </p>
+            <div className="mt-4">
+              <Link
+                href="/portal/music"
+                className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-300"
+              >
+                Open the Music room
+              </Link>
+            </div>
+          </section>
+
           {products.map((product) => {
             // Free products (WonderSafe™) belong to every member — no
             // entitlement row needed.
