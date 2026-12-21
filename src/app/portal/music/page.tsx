@@ -26,6 +26,9 @@ interface Track {
   title: string;
   file: string;
   duration: string;
+  /** Performing persona, when a track is credited to one of
+   * mrwonderfulhim's artist names instead of the default byline. */
+  artist?: string;
 }
 
 const TRACKS: Track[] = [
@@ -34,7 +37,7 @@ const TRACKS: Track[] = [
   { title: "REMEMBERED", file: "remembered-spare.mp3", duration: "5:22" },
   { title: "Walk Toward Light", file: "dawn-remembered.mp3", duration: "3:02" },
   { title: "Never Broken, Only Remembered", file: "never-broken-only-remembered.mp3", duration: "" },
-  { title: "Levels of Hurt", file: "levels-of-hurt.mp3", duration: "3:28" },
+  { title: "Levels of Hurt", file: "levels-of-hurt.mp3", duration: "3:28", artist: "Cane Kountry" },
   { title: "My Time is GOLD", file: "my-time-is-gold.mp3", duration: "4:25" },
   { title: "Bardic Heart Reset", file: "explore-bardic.mp3", duration: "6:38" },
   { title: "Bard Anchor Chimes", file: "explore-chimes.mp3", duration: "8:00" },
@@ -45,6 +48,28 @@ const TRACKS: Track[] = [
   { title: "Solo Awakening", file: "solo-awakening.mp3", duration: "5:54" },
   { title: "I Had to Lose the Version They Praised", file: "lose-the-version.mp3", duration: "8:00" },
   { title: "BACK THE F*** UP", file: "back-up-anthem.mp3", duration: "4:23" },
+  // Second batch — sent by mrwonderfulhim on Dec 20, 2026 (late evening).
+  // Clean direct files (not screen-recording extractions), verified with
+  // ffprobe/loudnorm before listing. Uploaded to the same bucket folder
+  // under these exact object names. "Levels of Hurt" was also re-sent as
+  // a clean file but it is SHORTER (2:42) than the streaming version
+  // (3:28), so the existing levels-of-hurt.mp3 stays — no replacement.
+  { title: "Folding Never", file: "folding-never.mp3", duration: "3:49" },
+  { title: "Still Standing Strong", file: "still-standing-strong.mp3", duration: "5:09" },
+  { title: "Still Standing Strong (Version 2)", file: "still-standing-strong-v2.mp3", duration: "4:51" },
+  { title: "R Born Day", file: "r-born-day.mp3", duration: "8:00" },
+  { title: "Killing Me Softly", file: "killing-me-softly.mp3", duration: "4:56" },
+  { title: "You Could", file: "you-could.mp3", duration: "5:15" },
+  { title: "Could You Save Her", file: "could-you-save-her.mp3", duration: "3:08" },
+  { title: "Could You", file: "could-you.mp3", duration: "3:28" },
+  { title: "Commercial Ad", file: "commercial-ad.mp3", duration: "0:55" },
+  { title: "Commercial Music", file: "commercial-music.mp3", duration: "3:30" },
+  // Third batch — sent Dec 20, 2026 (night). "NO TIMER" is by D'cent,
+  // mrwonderfulhim's Afrobeat artist persona ("The Afrobeat Voice of
+  // The Wonder™"). Extracted from a screen recording the way the game's
+  // score tracks were; verified full-length (4:29) with a clean
+  // fade-out ending — no loop, no cut.
+  { title: "NO TIMER", file: "no-timer.mp3", duration: "4:29", artist: "D'cent" },
 ];
 
 function trackSrc(track: Track): string {
@@ -223,7 +248,7 @@ export default function MusicPage() {
                         {track.title}
                       </p>
                       <p className="text-xs text-zinc-500">
-                        mrwonderfulhim™
+                        {track.artist ?? "mrwonderfulhim™"}
                       </p>
                     </div>
                     <span className="shrink-0 text-xs tracking-widest text-zinc-500">
