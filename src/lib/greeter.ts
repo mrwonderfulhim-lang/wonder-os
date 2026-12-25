@@ -521,18 +521,31 @@ export async function maybeReengagementNudge(
     }
   }
 
+  // Spacing: at most one re-engagement per 7 days, and never within
+  // 3 days of any other Wondrissa DM (welcome or profile nudge) — a
+  // member working through onboarding nudges is not "gone quiet".
   const since = new Date(now.getTime() - 7 * DAY_MS).toISOString();
-  const { data: recent, error: recentError } = await admin
+  const { data: contacts, error: contactsError } = await admin
     .from("activities")
-    .select("id")
+    .select("action, created_at")
     .eq("agent", WONDRISSA_DISPLAY_NAME)
-    .eq("action", "reengagement_nudge")
     .eq("detail", `user:${userId}`)
-    .gte("created_at", since)
-    .limit(1);
-  if (recentError) throw new Error(recentError.message);
-  if (recent && recent.length > 0) {
-    return { sent: false, reason: "nudged_within_7_days" };
+    .in("action", [
+      "member_dm_welcomed",
+      "profile_nudge_day2",
+      "profile_nudge_day4",
+      "reengagement_nudge",
+    ])
+    .gte("created_at", since);
+  if (contactsError) throw new Error(contactsError.message);
+  const threeDaysAgo = now.getTime() - 3 * DAY_MS;
+  for (const contact of contacts ?? []) {
+    if (contact.action === "reengagement_nudge") {
+      return { sent: false, reason: "nudged_within_7_days" };
+    }
+    if (new Date(contact.created_at as string).getTime() >= threeDaysAgo) {
+      return { sent: false, reason: "recently_contacted" };
+    }
   }
 
   const outcome = await sendWondrissaDm(
