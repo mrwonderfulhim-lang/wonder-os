@@ -54,7 +54,7 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
+    <main className="flex min-h-screen flex-col items-center justify-center px-4">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 shadow-xl"
@@ -127,6 +127,19 @@ export default function SignupPage() {
           </>
         )}
       </form>
+
+      <footer className="mt-6 text-center text-xs text-zinc-500">
+        <Link href="/privacy" className="underline-offset-2 hover:underline">
+          Privacy Policy
+        </Link>
+        <span className="mx-3">·</span>
+        <Link
+          href="/delete-account"
+          className="underline-offset-2 hover:underline"
+        >
+          Delete account
+        </Link>
+      </footer>
     </main>
   );
 }

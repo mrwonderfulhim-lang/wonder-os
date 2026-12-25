@@ -10,7 +10,8 @@ type GateState = "checking" | "signed-in" | "signed-out" | "unconfigured";
 
 /**
  * Client-side gate with a role split (V1).
- * - Signed out → /login.
+ * - Signed out → /login, except the public pages (/login, /signup,
+ *   /privacy, /delete-account), which render for everyone.
  * - Role "client" (profiles table) → only /portal; admin routes redirect
  *   to /portal and are never rendered for them.
  * - Role "admin", or no profiles row yet → Mission Control dashboard.
@@ -25,6 +26,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<UserRole | null>(null);
 
   const isLoginPage = pathname === "/login" || pathname === "/signup";
+  // Public legal pages: reachable signed out (Google Play requires a public
+  // privacy policy + account-deletion URL) and never bounced by role rules.
+  const isPublicPage =
+    isLoginPage || pathname === "/privacy" || pathname === "/delete-account";
   const isPortalPage = pathname === "/portal" || pathname.startsWith("/portal/");
 
   useEffect(() => {
@@ -68,7 +73,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (state === "signed-out" && !isLoginPage) {
+    if (state === "signed-out" && !isPublicPage) {
       router.replace("/login");
       return;
     }
@@ -77,12 +82,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
       router.replace(role === "client" ? "/portal" : "/");
       return;
     }
-    if (role === "client" && !isPortalPage) {
+    if (role === "client" && !isPortalPage && !isPublicPage) {
       router.replace("/portal");
     }
-  }, [state, role, isLoginPage, isPortalPage, router]);
+  }, [state, role, isLoginPage, isPublicPage, isPortalPage, router]);
 
-  if (isLoginPage) {
+  if (isPublicPage) {
     return <>{children}</>;
   }
 
@@ -106,7 +111,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   // A client must never see admin chrome while the redirect fires.
-  if (role === "client" && !isPortalPage) {
+  if (role === "client" && !isPortalPage && !isPublicPage) {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <p className="text-sm tracking-widest text-zinc-500">INITIALIZING...</p>
