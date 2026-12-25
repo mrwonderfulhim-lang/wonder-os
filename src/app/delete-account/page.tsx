@@ -31,11 +31,38 @@ export default function DeleteAccountPage() {
         Delete Your Wonder OS Account
       </h1>
       <p className="mt-2 text-sm text-zinc-500">
-        You can ask us to delete your account and your information at any
-        time. Here is exactly how, and what happens next.
+        You can delete your account and your information at any time —
+        yourself, right in the app, or by asking us. Here is exactly how,
+        and what happens next.
       </p>
 
-      <Section title="How to request deletion">
+      <Section title="Fastest: delete it yourself, in the app">
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>Sign in to Wonder OS.</li>
+          <li>
+            Go to{" "}
+            <strong className="text-zinc-200">My Profile</strong> and
+            scroll to <strong className="text-zinc-200">“Delete my
+            account”</strong> at the bottom of the page.
+          </li>
+          <li>
+            Press the button, type{" "}
+            <strong className="text-zinc-200">DELETE</strong> to confirm,
+            and press{" "}
+            <strong className="text-zinc-200">
+              “Permanently delete my account”
+            </strong>
+            .
+          </li>
+        </ol>
+        <p>
+          This happens immediately — your sign-in, profile, posts,
+          messages, conversations, and in-app access are removed right
+          away, and you are signed out.
+        </p>
+      </Section>
+
+      <Section title="Or ask us by email">
         <ol className="list-decimal space-y-1 pl-5">
           <li>
             Send an email to{" "}
@@ -71,8 +98,8 @@ export default function DeleteAccountPage() {
 
       <Section title="When it happens">
         <p>
-          Deletion requests are completed within 30 days of your email, and
-          usually much sooner.
+          Deleting in the app is immediate. Email requests are completed
+          within 30 days of your email, and usually much sooner.
         </p>
       </Section>
 

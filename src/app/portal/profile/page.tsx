@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import type { MemberProfile } from "@/lib/social";
@@ -11,6 +12,7 @@ import { MemberAvatar } from "@/components/MemberAvatar";
 type LoadState = "loading" | "ready" | "setup";
 
 export default function ProfileEditorPage() {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [displayName, setDisplayName] = useState("");
@@ -21,6 +23,11 @@ export default function ProfileEditorPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseAuthClient();
@@ -125,6 +132,76 @@ export default function ProfileEditorPage() {
       error
         ? "Your profile could not be saved yet. Try again soon."
         : "Profile saved. The family can see you now.",
+    );
+  }
+
+  async function handleDeleteAccount() {
+    const supabase = getSupabaseAuthClient();
+    if (!supabase || !user || deleteText !== "DELETE") return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        setDeleting(false);
+        setDeleteError(
+          "Your session could not be verified. Sign in again and retry.",
+        );
+        return;
+      }
+      const response = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+      if (!response.ok || !payload?.ok) {
+        setDeleting(false);
+        setDeleteError(
+          payload?.error ??
+            "Your account could not be deleted. Try again, or email thewonderfulyou2@gmail.com and we will do it for you.",
+        );
+        return;
+      }
+      // Gone. Show the confirmation, then sign the (now deleted) session
+      // out locally and land on the sign-in page.
+      setDeleted(true);
+      window.setTimeout(() => {
+        void supabase.auth.signOut();
+        router.replace("/login");
+      }, 5000);
+    } catch {
+      setDeleting(false);
+      setDeleteError(
+        "Your account could not be deleted. Try again, or email thewonderfulyou2@gmail.com and we will do it for you.",
+      );
+    }
+  }
+
+  if (deleted) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-4 py-10 text-center sm:px-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-amber-50">
+          Your account has been deleted
+        </h1>
+        <p className="mt-3 max-w-md text-sm leading-6 text-zinc-400">
+          Your profile, posts, messages, and program access in Wonder OS
+          are gone. We are sorry to see you go — the door is always open
+          if you want to begin again.
+        </p>
+        <p className="mt-4 text-sm text-zinc-300 italic">
+          You were never lost. Only forgotten. Remember who you are.
+        </p>
+        <Link
+          href="/login"
+          className="mt-8 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-300"
+        >
+          Back to sign in
+        </Link>
+      </main>
     );
   }
 
@@ -249,6 +326,73 @@ export default function ProfileEditorPage() {
             <p className="mt-3 text-sm text-amber-200">{message}</p>
           )}
         </form>
+      )}
+
+      {loadState === "ready" && user && (
+        <section className="mt-8 rounded-2xl border border-red-900/50 bg-red-950/10 p-6">
+          <h2 className="text-lg font-medium text-red-200">
+            Delete my account
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-zinc-400">
+            This permanently deletes your Wonder OS account — your
+            profile, community posts and comments, direct messages, coach
+            conversations, and your in-app library and program access
+            (entitlements). It cannot be undone. Purchase records stay
+            with Square, our payment processor, under its own policies.
+          </p>
+          {!deleteOpen ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteText("");
+                setDeleteOpen(true);
+              }}
+              className="mt-4 rounded-lg border border-red-800 px-4 py-2.5 text-sm font-semibold text-red-200 transition hover:border-red-500 hover:text-red-100"
+            >
+              Delete my account
+            </button>
+          ) : (
+            <div className="mt-4 rounded-xl border border-red-900/60 bg-zinc-950/60 p-4">
+              <p className="text-sm font-medium text-red-100">
+                Are you sure? This is permanent.
+              </p>
+              <p className="mt-1 text-sm text-zinc-400">
+                Type <strong className="text-zinc-100">DELETE</strong>{" "}
+                below, then press the red button to delete your account
+                for good.
+              </p>
+              <input
+                value={deleteText}
+                onChange={(event) => setDeleteText(event.target.value)}
+                placeholder="Type DELETE to confirm"
+                autoComplete="off"
+                className="mt-3 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white outline-none placeholder:text-zinc-600 focus:border-red-500/60"
+              />
+              {deleteError && (
+                <p className="mt-3 text-sm text-red-300">{deleteError}</p>
+              )}
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={deleting || deleteText !== "DELETE"}
+                  onClick={() => void handleDeleteAccount()}
+                  className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {deleting ? "Deleting..." : "Permanently delete my account"}
+                </button>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => setDeleteOpen(false)}
+                  className="text-sm text-zinc-400 underline-offset-4 transition hover:text-zinc-200 hover:underline disabled:opacity-50"
+                >
+                  Keep my account
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
       )}
     </main>
   );
