@@ -20,10 +20,11 @@ export const dynamic = "force-dynamic";
  * (MISSION_CONTROL_API_KEY) or Vercel Cron's Bearer CRON_SECRET.
  * Wired as a daily Vercel cron in vercel.json.
  *
- * Ops-only testing aid: ?asOf=<ISO timestamp> simulates the clock for
+ * Ops-only testing aids: ?asOf=<ISO timestamp> simulates the clock for
  * the day-based eligibility rules so the nudge schedule can be
- * verified without waiting days. It never widens who can be messaged —
- * every send is still deduped and capped.
+ * verified without waiting days, and ?userId=<uuid> scopes a run to a
+ * single member so a simulated clock can never message the whole
+ * roster at the wrong time. Every send is still deduped and capped.
  */
 async function handle(request: Request) {
   const denied = requireOpsAccess(request);
@@ -49,8 +50,12 @@ async function handle(request: Request) {
     now = parsed;
   }
 
+  const onlyUserId = url.searchParams.get("userId") ?? undefined;
+
   try {
-    const summary = await runAgentRounds(getSupabaseAdmin(), now);
+    const summary = await runAgentRounds(getSupabaseAdmin(), now, {
+      onlyUserId,
+    });
     return NextResponse.json(summary);
   } catch (error) {
     return serverError(error);

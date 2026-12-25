@@ -575,6 +575,7 @@ export interface RoundsSummary {
 export async function runAgentRounds(
   admin: SupabaseClient,
   now: Date = new Date(),
+  opts?: { onlyUserId?: string },
 ): Promise<RoundsSummary> {
   const wondrissa = await ensureWondrissa(admin);
   const summary: RoundsSummary = {
@@ -631,6 +632,7 @@ export async function runAgentRounds(
 
   for (const user of users) {
     if (!clientIds.has(user.id)) continue;
+    if (opts?.onlyUserId && user.id !== opts.onlyUserId) continue;
     summary.membersConsidered += 1;
     if (outbound >= ROUNDS_DM_CAP) {
       summary.capped = true;
