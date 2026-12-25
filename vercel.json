@@ -1,1 +1,1 @@
-{"crons":[{"path":"/api/ops/briefing","schedule":"0 13 * * *"}]}
+{"crons":[{"path":"/api/ops/briefing","schedule":"0 13 * * *"},{"path":"/api/agents/rounds","schedule":"0 14 * * *"}]}

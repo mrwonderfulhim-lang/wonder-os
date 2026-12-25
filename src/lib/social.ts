@@ -56,7 +56,7 @@ export interface Message {
 export interface AppNotification {
   id: string;
   user_id: string;
-  type: "follow" | "friend_request" | "friend_accepted";
+  type: "follow" | "friend_request" | "friend_accepted" | "message";
   actor_id: string;
   ref_id: string | null;
   read: boolean;

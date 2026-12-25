@@ -2,39 +2,56 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { getOrCreateConversation } from "@/lib/social";
 
 /**
- * Wondrissa, the Greeter (activated Dec 18, 2026, at the owner's request).
+ * Wondrissa, the Greeter (activated Dec 18, 2026, at the owner's request;
+ * "goes active" upgrade approved Dec 25, 2026).
  *
- * Wondrissa is Wonder OS's face — agent-01 in config/agents.json. Her first
- * live job: welcome every new member the moment they sign up.
+ * Wondrissa is Wonder OS's face — agent-01 in config/agents.json. Her
+ * live jobs:
  *
- *   1. A welcome post in the main Community feed, authored by Wondrissa
- *      (she is a dedicated system auth user whose profile display name is
- *      "Wondrissa", so the feed byline reads "Wondrissa" — never the
- *      anonymous "A fellow traveler" — and the community page styles her
- *      posts distinctly).
- *   2. A personal welcome card on the new member's /portal home for their
- *      first 7 days (rendered by the portal page itself; see
+ *   1. A welcome post in the main Community feed for every new member
+ *      (authored by Wondrissa, a dedicated system auth user whose
+ *      profile display name is "Wondrissa", so the feed byline reads
+ *      "Wondrissa" — never the anonymous "A fellow traveler").
+ *   2. A personal welcome DM through the social messaging system
+ *      (migration 015), pointing at three first steps: finish your
+ *      profile, do today's check-in/practice, look around (Music room,
+ *      Never Lost masterclass on /portal/live). When the profile is
+ *      incomplete the DM names exactly what is missing and where to
+ *      tap — the start of her profile-completion guide.
+ *   3. Profile nudges on day 2 and day 4 after signup while the profile
+ *      is still incomplete — one DM each, naming only what is still
+ *      missing. The moment the profile is complete, nudging stops.
+ *   4. Daily agent rounds (POST/GET /api/agents/rounds, ops-key/cron
+ *      only): greet anyone the signup hook missed, send due profile
+ *      nudges, and send a gentle re-engagement DM to members with no
+ *      check-in in 3+ days (at most one per member per 7 days).
+ *   5. A portal welcome card on the new member's /portal home for
+ *      their first 7 days (rendered by the portal page itself; see
  *      src/app/portal/page.tsx).
  *
- * There is no SQL/DDL path available to the app at runtime, so the greeting
- * fires from POST /api/greeter/welcome, which the signup page calls the
- * moment a signup returns a session, and the portal re-calls on load while
- * an account is under 7 days old as a safety net. The route is idempotent:
- * an `activities` row (agent "Wondrissa", action "member_welcomed",
- * detail "user:<uuid>") is the dedupe record, so a member is greeted
- * exactly once no matter how many times the route is called.
+ * Every DM also mints a 'message' notification (migration 018) so the
+ * member's bell lights up. If that insert fails — e.g. migration 018
+ * has not been applied yet — the DM still lands and the failure is
+ * logged as a `notification_failed` activity row instead of breaking
+ * the greeting.
  *
- * Every successful greeting also refreshes Wondrissa's row in the Mission
- * Control `agents` table (status active + heartbeat), so her presence in
- * the dashboard reflects the real work she is doing.
+ * Idempotency: every action is deduped by an `activities` row (agent
+ * "Wondrissa", a per-action name, detail "user:<uuid>"), so re-running
+ * the welcome route or the daily rounds never double-messages a
+ * member.
+ *
+ * Every round of work also refreshes Wondrissa's row in the Mission
+ * Control `agents` table (status active + heartbeat), so her presence
+ * in the dashboard reflects the real work she is doing.
  */
 
 export const WONDRISSA_EMAIL = "wondrissa@wonder-os.test";
 export const WONDRISSA_DISPLAY_NAME = "Wondrissa";
 export const WONDRISSA_TASK =
-  "Greeter — welcomes every new member on signup (community welcome post + portal welcome card)";
+  "Greeter — welcomes new members (community post + personal DM), guides profile completion (day 2/4 nudges), runs daily re-engagement rounds";
 
 /** The exact community welcome post Wondrissa leaves for each new member. */
 export const WELCOME_POST_BODY =
@@ -45,6 +62,11 @@ export const WELCOME_POST_BODY =
 
 /** Greetings only fire while an account is this young (ms). */
 export const GREETER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Hard cap on outbound DMs per rounds run. */
+export const ROUNDS_DM_CAP = 50;
 
 /**
  * Find Wondrissa's system user, creating her on first use. Her password is
@@ -90,10 +112,269 @@ export async function ensureWondrissa(
   return { id: wondrissa.id };
 }
 
+/** Refresh Wondrissa's Mission Control presence after real work. */
+async function touchWondrissaAgentRow(admin: SupabaseClient): Promise<void> {
+  const now = new Date().toISOString();
+  const { error } = await admin
+    .from("agents")
+    .update({
+      status: "active",
+      current_task: WONDRISSA_TASK,
+      last_seen: now,
+      last_heartbeat: now,
+    })
+    .eq("name", WONDRISSA_DISPLAY_NAME);
+  if (error) throw new Error(error.message);
+}
+
+async function hasActivity(
+  admin: SupabaseClient,
+  action: string,
+  userId: string,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from("activities")
+    .select("id")
+    .eq("agent", WONDRISSA_DISPLAY_NAME)
+    .eq("action", action)
+    .eq("detail", `user:${userId}`)
+    .limit(1);
+  if (error) throw new Error(error.message);
+  return Boolean(data && data.length > 0);
+}
+
+async function logActivity(
+  admin: SupabaseClient,
+  action: string,
+  detail: string,
+): Promise<void> {
+  const { error } = await admin.from("activities").insert({
+    agent: WONDRISSA_DISPLAY_NAME,
+    action,
+    detail,
+  });
+  if (error) throw new Error(error.message);
+}
+
+// ------------------------------------------------------------ profiles
+
+export interface ProfileCompleteness {
+  complete: boolean;
+  /** Human labels for what is missing, e.g. "a profile photo". */
+  missing: string[];
+}
+
+interface ProfileFields {
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+}
+
+/**
+ * Profile completeness from the real member profile fields (migration
+ * 015): a display name, an avatar, and a bio. Location is optional
+ * flavour and never required.
+ */
+export function assessProfile(fields: ProfileFields): ProfileCompleteness {
+  const missing: string[] = [];
+  if (!fields.display_name?.trim()) missing.push("your display name");
+  if (!fields.avatar_url?.trim()) missing.push("a profile photo");
+  if (!fields.bio?.trim()) missing.push("a short bio");
+  return { complete: missing.length === 0, missing };
+}
+
+async function fetchProfileFields(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<ProfileFields | null> {
+  const { data, error } = await admin
+    .from("profiles")
+    .select("display_name, avatar_url, bio")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as ProfileFields | null) ?? null;
+}
+
+/** "a profile photo and a short bio" / "your display name, a profile photo and a short bio". */
+function missingSentence(missing: string[]): string {
+  if (missing.length <= 1) return missing.join("");
+  if (missing.length === 2) return `${missing[0]} and ${missing[1]}`;
+  return `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]}`;
+}
+
+// ----------------------------------------------------------------- DMs
+
+export interface DmOutcome {
+  sent: boolean;
+  reason?: string;
+  messageId?: string;
+  notificationMinted?: boolean;
+}
+
+/**
+ * Send one DM from Wondrissa through the existing social messaging
+ * system and mint the matching 'message' notification. Callers own the
+ * dedupe (activities) check; this helper only refuses blocked pairs.
+ * Notification failure never fails the DM — it is logged instead, so
+ * the flow works before and after migration 018 is applied.
+ */
+export async function sendWondrissaDm(
+  admin: SupabaseClient,
+  wondrissaId: string,
+  recipientId: string,
+  body: string,
+): Promise<DmOutcome> {
+  if (recipientId === wondrissaId) {
+    return { sent: false, reason: "wondrissa_herself" };
+  }
+
+  // Respect blocks in either direction, exactly like the client rules.
+  const { data: blockRows, error: blockError } = await admin
+    .from("blocks")
+    .select("blocker_id")
+    .or(
+      `and(blocker_id.eq.${wondrissaId},blocked_id.eq.${recipientId}),` +
+        `and(blocker_id.eq.${recipientId},blocked_id.eq.${wondrissaId})`,
+    )
+    .limit(1);
+  if (blockError) throw new Error(blockError.message);
+  if (blockRows && blockRows.length > 0) {
+    return { sent: false, reason: "blocked_pair" };
+  }
+
+  const conversation = await getOrCreateConversation(
+    admin,
+    wondrissaId,
+    recipientId,
+  );
+  if (!conversation) {
+    throw new Error("Could not open a conversation for Wondrissa's DM");
+  }
+
+  const { data: message, error: messageError } = await admin
+    .from("messages")
+    .insert({
+      conversation_id: conversation.id,
+      sender_id: wondrissaId,
+      body,
+    })
+    .select("id")
+    .single();
+  if (messageError) throw new Error(messageError.message);
+
+  let notificationMinted = true;
+  const { error: notificationError } = await admin
+    .from("notifications")
+    .insert({
+      user_id: recipientId,
+      type: "message",
+      actor_id: wondrissaId,
+      ref_id: message.id as string,
+    });
+  if (notificationError) {
+    notificationMinted = false;
+    // Never break the greeting over the bell: record it for Mission
+    // Control (this is the visible symptom if migration 018, which
+    // allows the 'message' notification type, is not applied yet).
+    await logActivity(
+      admin,
+      "notification_failed",
+      `user:${recipientId} error:${notificationError.message.slice(0, 200)}`,
+    );
+  }
+
+  return {
+    sent: true,
+    messageId: message.id as string,
+    notificationMinted,
+  };
+}
+
+// --------------------------------------------------------- message copy
+
+function welcomeDmBody(completeness: ProfileCompleteness): string {
+  const profileStep = completeness.complete
+    ? "1. Your profile is already looking like you — thank you for that."
+    : `1. Finish your profile — still missing: ${missingSentence(completeness.missing)}. ` +
+      "Tap My Profile in the portal menu; two minutes and the family can really see you.";
+  return (
+    "Welcome to The Wonderful YOU 🙏 I'm Wondrissa — I keep an eye on " +
+    "this house so nobody walks the first days alone.\n\n" +
+    "Three first steps, whenever you're ready:\n" +
+    `${profileStep}\n` +
+    "2. Do today's check-in and practice in the portal — Day 1 counts.\n" +
+    "3. Look around — the Music room is open, and the Never Lost " +
+    "masterclass is waiting on the Live page.\n\n" +
+    "You were never lost. Only forgotten. Remember who you are. " +
+    "— Wondrissa ✨"
+  );
+}
+
+function profileNudgeBody(
+  day: 2 | 4,
+  completeness: ProfileCompleteness,
+): string {
+  const missing = missingSentence(completeness.missing);
+  if (day === 2) {
+    return (
+      "Day 2, and I'm glad you're here 🙏 Your profile is almost " +
+      `you — still missing: ${missing}. Two minutes in My Profile ` +
+      "(portal menu) and the family can really see you. Small steps " +
+      "count here. — Wondrissa ✨"
+    );
+  }
+  return (
+    "Checking in on you 🙏 Still missing from your profile: " +
+    `${missing}. No pressure and no rush — when you're ready, ` +
+    "My Profile in the portal menu is where it happens. I'm here " +
+    "either way. — Wondrissa ✨"
+  );
+}
+
+const REENGAGEMENT_DM_BODY =
+  "It's been a few quiet days — that's alright 🙏 Your next step is " +
+  "still right where you left it: today's practice in the portal, one " +
+  "check-in, one breath. Come back when you're ready; the door stays " +
+  "open. — Wondrissa ✨";
+
+// ------------------------------------------------------------- welcoming
+
 export interface WelcomeOutcome {
   welcomed: boolean;
   reason?: string;
   postId?: string;
+  dmSent?: boolean;
+}
+
+/**
+ * The personal welcome DM. Deduped by an activities row
+ * ("member_dm_welcomed") so it fires exactly once per member. The DM
+ * doubles as the first step of the profile-completion guide: it names
+ * exactly what the profile is still missing.
+ */
+export async function dmWelcomeMember(
+  admin: SupabaseClient,
+  wondrissaId: string,
+  userId: string,
+): Promise<DmOutcome> {
+  if (await hasActivity(admin, "member_dm_welcomed", userId)) {
+    return { sent: false, reason: "already_dm_welcomed" };
+  }
+  const fields = await fetchProfileFields(admin, userId);
+  const completeness = assessProfile(
+    fields ?? { display_name: null, avatar_url: null, bio: null },
+  );
+  const outcome = await sendWondrissaDm(
+    admin,
+    wondrissaId,
+    userId,
+    welcomeDmBody(completeness),
+  );
+  if (outcome.sent) {
+    await logActivity(admin, "member_dm_welcomed", `user:${userId}`);
+  }
+  return outcome;
 }
 
 /**
@@ -128,51 +409,318 @@ export async function welcomeNewMember(
     return { welcomed: false, reason: "outside_greeter_window" };
   }
 
-  // Dedupe: one greeting per member, recorded in Mission Control activity.
+  // Dedupe: one community greeting per member, recorded in Mission
+  // Control activity. The DM below has its own dedupe row, so a member
+  // greeted before the DM existed still receives exactly one DM.
   const dedupeDetail = `user:${user.id}`;
-  const { data: prior, error: priorError } = await admin
+  let postId: string | undefined;
+  let posted = false;
+  if (!(await hasActivity(admin, "member_welcomed", user.id))) {
+    const { data: post, error: postError } = await admin
+      .from("community_posts")
+      .insert({
+        author_id: wondrissa.id,
+        channel: "general",
+        body: WELCOME_POST_BODY,
+      })
+      .select("id")
+      .single();
+    if (postError) throw new Error(postError.message);
+    postId = post.id as string;
+    posted = true;
+    await logActivity(admin, "member_welcomed", dedupeDetail);
+  }
+
+  const dm = await dmWelcomeMember(admin, wondrissa.id, user.id);
+
+  if (posted || dm.sent) {
+    await touchWondrissaAgentRow(admin);
+  }
+
+  if (!posted && !dm.sent) {
+    return { welcomed: false, reason: "already_welcomed", dmSent: false };
+  }
+  return { welcomed: posted, postId, dmSent: dm.sent };
+}
+
+// ------------------------------------------------------- profile nudges
+
+export interface NudgeOutcome {
+  sent: boolean;
+  reason?: string;
+}
+
+/**
+ * One profile-completion nudge (day 2 or day 4). Fires only while the
+ * profile is still incomplete and only once per member per nudge —
+ * the activities row is the dedupe record. The day-4 nudge is bounded
+ * to the first 10 days so a long-quiet incomplete profile is picked up
+ * by the re-engagement flow instead of a stale "day 4" message.
+ */
+export async function maybeProfileNudge(
+  admin: SupabaseClient,
+  wondrissaId: string,
+  userId: string,
+  signupAt: Date,
+  now: Date,
+): Promise<NudgeOutcome> {
+  const ageMs = now.getTime() - signupAt.getTime();
+  const actionFor = (day: 2 | 4) =>
+    day === 2 ? "profile_nudge_day2" : "profile_nudge_day4";
+
+  let day: 2 | 4 | null = null;
+  if (ageMs >= 2 * DAY_MS && ageMs < 4 * DAY_MS) day = 2;
+  else if (ageMs >= 4 * DAY_MS && ageMs <= 10 * DAY_MS) day = 4;
+  if (day === null) return { sent: false, reason: "not_due" };
+
+  if (await hasActivity(admin, actionFor(day), userId)) {
+    return { sent: false, reason: "already_nudged" };
+  }
+
+  const fields = await fetchProfileFields(admin, userId);
+  const completeness = assessProfile(
+    fields ?? { display_name: null, avatar_url: null, bio: null },
+  );
+  if (completeness.complete) {
+    return { sent: false, reason: "profile_complete" };
+  }
+
+  const outcome = await sendWondrissaDm(
+    admin,
+    wondrissaId,
+    userId,
+    profileNudgeBody(day, completeness),
+  );
+  if (!outcome.sent) return { sent: false, reason: outcome.reason };
+  await logActivity(admin, actionFor(day), `user:${userId}`);
+  return { sent: true };
+}
+
+// ------------------------------------------------------------ re-engage
+
+/**
+ * One gentle re-engagement DM for a member with no check-in in 3+
+ * days (or none ever, once the account is 3+ days old), at most once
+ * per member per 7 days.
+ */
+export async function maybeReengagementNudge(
+  admin: SupabaseClient,
+  wondrissaId: string,
+  userId: string,
+  signupAt: Date,
+  lastCheckinDate: string | null,
+  now: Date,
+): Promise<NudgeOutcome> {
+  if (now.getTime() - signupAt.getTime() < 3 * DAY_MS) {
+    return { sent: false, reason: "too_new" };
+  }
+  if (lastCheckinDate) {
+    const last = new Date(`${lastCheckinDate}T00:00:00Z`).getTime();
+    if (now.getTime() - last < 3 * DAY_MS) {
+      return { sent: false, reason: "checked_in_recently" };
+    }
+  }
+
+  const since = new Date(now.getTime() - 7 * DAY_MS).toISOString();
+  const { data: recent, error: recentError } = await admin
     .from("activities")
     .select("id")
     .eq("agent", WONDRISSA_DISPLAY_NAME)
-    .eq("action", "member_welcomed")
-    .eq("detail", dedupeDetail)
+    .eq("action", "reengagement_nudge")
+    .eq("detail", `user:${userId}`)
+    .gte("created_at", since)
     .limit(1);
-  if (priorError) throw new Error(priorError.message);
-  if (prior && prior.length > 0) {
-    return { welcomed: false, reason: "already_welcomed" };
+  if (recentError) throw new Error(recentError.message);
+  if (recent && recent.length > 0) {
+    return { sent: false, reason: "nudged_within_7_days" };
   }
 
-  const { data: post, error: postError } = await admin
-    .from("community_posts")
-    .insert({
-      author_id: wondrissa.id,
-      channel: "general",
-      body: WELCOME_POST_BODY,
-    })
-    .select("id")
-    .single();
-  if (postError) throw new Error(postError.message);
+  const outcome = await sendWondrissaDm(
+    admin,
+    wondrissaId,
+    userId,
+    REENGAGEMENT_DM_BODY,
+  );
+  if (!outcome.sent) return { sent: false, reason: outcome.reason };
+  await logActivity(admin, "reengagement_nudge", `user:${userId}`);
+  return { sent: true };
+}
 
-  const { error: activityError } = await admin.from("activities").insert({
-    agent: WONDRISSA_DISPLAY_NAME,
-    action: "member_welcomed",
-    detail: dedupeDetail,
-  });
-  if (activityError) throw new Error(activityError.message);
+// ---------------------------------------------------------------- rounds
 
-  // Keep Wondrissa's Mission Control presence truthful: she is active and
-  // this is her current job.
-  const now = new Date().toISOString();
-  const { error: agentError } = await admin
-    .from("agents")
-    .update({
-      status: "active",
-      current_task: WONDRISSA_TASK,
-      last_seen: now,
-      last_heartbeat: now,
-    })
-    .eq("name", WONDRISSA_DISPLAY_NAME);
-  if (agentError) throw new Error(agentError.message);
+export interface RoundsSummary {
+  ok: true;
+  membersConsidered: number;
+  greeted: number;
+  welcomeDms: number;
+  profileNudges: number;
+  reengagements: number;
+  notificationsMinted: number;
+  notificationsFailed: number;
+  capped: boolean;
+}
 
-  return { welcomed: true, postId: post.id as string };
+/**
+ * Wondrissa's daily rounds. For every client member, in order:
+ * greet anyone the signup hook missed (community post + welcome DM),
+ * send a due day-2/day-4 profile nudge, then a due re-engagement DM —
+ * at most one DM per member per run and ROUNDS_DM_CAP per run. A
+ * summary row lands in activities ("rounds_completed") and Wondrissa's
+ * agents-table row is refreshed, so Mission Control shows the work.
+ *
+ * `now` is injectable so ops can verify the day-based rules against a
+ * simulated clock without waiting days (the route only accepts it
+ * behind the ops key).
+ */
+export async function runAgentRounds(
+  admin: SupabaseClient,
+  now: Date = new Date(),
+): Promise<RoundsSummary> {
+  const wondrissa = await ensureWondrissa(admin);
+  const summary: RoundsSummary = {
+    ok: true,
+    membersConsidered: 0,
+    greeted: 0,
+    welcomeDms: 0,
+    profileNudges: 0,
+    reengagements: 0,
+    notificationsMinted: 0,
+    notificationsFailed: 0,
+    capped: false,
+  };
+
+  // Client roster (role lives on profiles; the service role reads all).
+  const { data: profileRows, error: profilesError } = await admin
+    .from("profiles")
+    .select("id, role")
+    .eq("role", "client");
+  if (profilesError) throw new Error(profilesError.message);
+  const clientIds = new Set(
+    (profileRows ?? []).map((row) => row.id as string),
+  );
+  clientIds.delete(wondrissa.id);
+
+  // Latest check-in per member, for the re-engagement rule.
+  const { data: checkinRows, error: checkinError } = await admin
+    .from("client_checkins")
+    .select("user_id, checkin_date")
+    .order("checkin_date", { ascending: false });
+  if (checkinError) throw new Error(checkinError.message);
+  const lastCheckinByUser = new Map<string, string>();
+  for (const row of checkinRows ?? []) {
+    const uid = row.user_id as string;
+    if (!lastCheckinByUser.has(uid)) {
+      lastCheckinByUser.set(uid, row.checkin_date as string);
+    }
+  }
+
+  // Auth users carry the signup timestamp the day-based rules key off.
+  const users: User[] = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({
+      page,
+      perPage: 200,
+    });
+    if (error) throw new Error(error.message);
+    users.push(...data.users);
+    if (data.users.length < 200) break;
+  }
+
+  let outbound = 0;
+  const notificationBaseline = await countNotificationFailures(admin);
+
+  for (const user of users) {
+    if (!clientIds.has(user.id)) continue;
+    summary.membersConsidered += 1;
+    if (outbound >= ROUNDS_DM_CAP) {
+      summary.capped = true;
+      break;
+    }
+    const signupAt = new Date(user.created_at);
+    let messagedThisRun = false;
+
+    // (a) Greet anyone the signup hook missed. welcomeNewMember keys
+    // its window off the real clock; with a simulated `now` it simply
+    // no-ops for brand-new accounts, which is the safe direction.
+    const welcome = await welcomeNewMember(admin, user).catch(() => null);
+    if (welcome?.welcomed) summary.greeted += 1;
+    if (welcome?.dmSent) {
+      summary.welcomeDms += 1;
+      outbound += 1;
+      messagedThisRun = true;
+    }
+    if (outbound >= ROUNDS_DM_CAP) {
+      summary.capped = true;
+      break;
+    }
+
+    // (b) Due profile nudges.
+    if (!messagedThisRun) {
+      const nudge = await maybeProfileNudge(
+        admin,
+        wondrissa.id,
+        user.id,
+        signupAt,
+        now,
+      ).catch(() => ({ sent: false }) as NudgeOutcome);
+      if (nudge.sent) {
+        summary.profileNudges += 1;
+        outbound += 1;
+        messagedThisRun = true;
+      }
+    }
+    if (outbound >= ROUNDS_DM_CAP) {
+      summary.capped = true;
+      break;
+    }
+
+    // (c) Due re-engagement.
+    if (!messagedThisRun) {
+      const reengagement = await maybeReengagementNudge(
+        admin,
+        wondrissa.id,
+        user.id,
+        signupAt,
+        lastCheckinByUser.get(user.id) ?? null,
+        now,
+      ).catch(() => ({ sent: false }) as NudgeOutcome);
+      if (reengagement.sent) {
+        summary.reengagements += 1;
+        outbound += 1;
+      }
+    }
+  }
+
+  const failuresAfter = await countNotificationFailures(admin);
+  summary.notificationsFailed = Math.max(
+    0,
+    failuresAfter - notificationBaseline,
+  );
+  summary.notificationsMinted =
+    summary.welcomeDms +
+    summary.profileNudges +
+    summary.reengagements -
+    summary.notificationsFailed;
+
+  await logActivity(
+    admin,
+    "rounds_completed",
+    `considered:${summary.membersConsidered} greeted:${summary.greeted} ` +
+      `welcome_dms:${summary.welcomeDms} profile_nudges:${summary.profileNudges} ` +
+      `reengagements:${summary.reengagements} capped:${summary.capped}`,
+  );
+  await touchWondrissaAgentRow(admin);
+  return summary;
+}
+
+async function countNotificationFailures(
+  admin: SupabaseClient,
+): Promise<number> {
+  const { count, error } = await admin
+    .from("activities")
+    .select("id", { count: "exact", head: true })
+    .eq("agent", WONDRISSA_DISPLAY_NAME)
+    .eq("action", "notification_failed");
+  if (error) throw new Error(error.message);
+  return count ?? 0;
 }

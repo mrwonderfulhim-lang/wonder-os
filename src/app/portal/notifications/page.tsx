@@ -29,6 +29,8 @@ function notificationText(
       return `${name} sent you a friend request.`;
     case "friend_accepted":
       return `${name} accepted your friend request.`;
+    case "message":
+      return `${name} sent you a message.`;
   }
 }
 
@@ -101,7 +103,8 @@ export default function NotificationsPage() {
           Notifications
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
-          New followers and friend requests, right here in the house.
+          Messages, new followers and friend requests, right here in
+          the house.
         </p>
         <PortalNav />
       </header>
@@ -127,8 +130,8 @@ export default function NotificationsPage() {
         <div className="mt-8 pb-16">
           {notifications.length === 0 && (
             <p className="text-center text-sm text-zinc-500">
-              Nothing yet. When a brother follows you or sends a friend
-              request, it lands here.
+              Nothing yet. When someone messages you, follows you or
+              sends a friend request, it lands here.
             </p>
           )}
           <ul className="space-y-3">
@@ -138,9 +141,11 @@ export default function NotificationsPage() {
                 <li key={notification.id}>
                   <Link
                     href={
-                      actor
-                        ? `/portal/members/${actor.id}`
-                        : "/portal/members"
+                      notification.type === "message"
+                        ? "/portal/messages"
+                        : actor
+                          ? `/portal/members/${actor.id}`
+                          : "/portal/members"
                     }
                     className={`flex items-center gap-3 rounded-2xl border p-4 transition hover:border-zinc-600 ${
                       notification.read
