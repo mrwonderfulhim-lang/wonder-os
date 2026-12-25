@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/portal", label: "Home" },
   { href: "/portal/coach", label: "Coach" },
   { href: "/portal/intensive", label: "Intensive" },
+  { href: "/portal/soar", label: "SOAR" },
   { href: "/portal/library", label: "My Library" },
   { href: "/portal/music", label: "Music" },
   { href: "/portal/community", label: "Community" },

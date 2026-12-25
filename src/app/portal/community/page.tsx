@@ -340,6 +340,26 @@ export default function CommunityPage() {
 
       {loadState === "ready" && !retentionLocked && (
         <div className="mt-8 pb-16">
+          {channel === "retention" && (
+            <Link
+              href="/portal/soar"
+              className="mb-6 block rounded-2xl border border-amber-500/50 bg-amber-500/5 p-5 text-center transition hover:bg-amber-500/10"
+            >
+              <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
+                Retention Tier · SOAR Method™
+              </p>
+              <p className="mt-1.5 text-base font-medium text-zinc-100">
+                SOAR Into 17 Questions™ — The Breakthrough Experience
+              </p>
+              <p className="mt-1 text-sm text-zinc-300">
+                Seventeen questions. Four movements. One honest session,
+                held in this tier.
+              </p>
+              <p className="mt-2.5 text-sm font-medium text-amber-300">
+                Enter the session →
+              </p>
+            </Link>
+          )}
           <form
             onSubmit={handlePost}
             className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5"

@@ -39,6 +39,7 @@ export default function PortalPage() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [profileIncomplete, setProfileIncomplete] = useState(false);
+  const [hasRetention, setHasRetention] = useState(false);
 
   const loadData = useCallback(async (currentUser: User) => {
     const supabase = getSupabaseAuthClient();
@@ -86,6 +87,20 @@ export default function PortalPage() {
       const row = profileRow as { bio: string | null; avatar_url: string | null };
       setProfileIncomplete(!row.bio || !row.avatar_url);
     }
+
+    // Best-effort: does this member hold the Retention Tier? Drives the
+    // SOAR card below (the experience itself re-checks at /portal/soar).
+    const { data: retentionRows } = await supabase
+      .from("entitlements")
+      .select("product_key, expires_at")
+      .eq("user_id", currentUser.id)
+      .eq("product_key", "retention-49");
+    const nowMs = Date.now();
+    setHasRetention(
+      ((retentionRows ?? []) as { expires_at: string | null }[]).some(
+        (row) => !row.expires_at || new Date(row.expires_at).getTime() > nowMs,
+      ),
+    );
 
     // Best-effort: the next live session (RLS already filters to the
     // audiences this client may see). Absent table/rows → no card.
@@ -343,6 +358,28 @@ export default function PortalPage() {
               Talk to mrwonderfulhim™ →
             </p>
           </Link>
+
+          {hasRetention && (
+            <Link
+              href="/portal/soar"
+              className="mt-6 block rounded-2xl border border-amber-500/50 bg-amber-500/5 p-6 transition hover:bg-amber-500/10"
+            >
+              <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
+                Retention Tier · SOAR Method™
+              </p>
+              <p className="mt-2 text-base font-medium text-zinc-100">
+                SOAR Into 17 Questions™
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+                The Breakthrough Experience, held for Retention Tier
+                members: seventeen questions — SEE, OPEN, ALIGN, RISE —
+                and the breathwork that anchors what surfaces.
+              </p>
+              <p className="mt-3 text-sm font-medium text-amber-300">
+                Enter the session →
+              </p>
+            </Link>
+          )}
 
           <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
             <h2 className="text-lg font-medium text-zinc-100">
