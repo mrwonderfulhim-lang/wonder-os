@@ -96,15 +96,20 @@ export async function countUserSubscriptions(
   admin: SupabaseClient,
   userId: string,
 ): Promise<SubscriptionState> {
-  const { count, error } = await admin
+  // A plain select, not a HEAD count: PostgREST answers a HEAD on a
+  // missing table without surfacing the PGRST205 error to supabase-js,
+  // which would falsely report storage ready before migration 020.
+  // A member holds a handful of device rows at most, so counting the
+  // returned ids is exact.
+  const { data, error } = await admin
     .from(TABLE)
-    .select("id", { count: "exact", head: true })
+    .select("id")
     .eq("user_id", userId);
   if (error) {
     if (isMissingTableError(error)) return { storageReady: false, count: 0 };
     throw new Error(error.message);
   }
-  return { storageReady: true, count: count ?? 0 };
+  return { storageReady: true, count: data?.length ?? 0 };
 }
 
 export type SaveSubscriptionResult =
