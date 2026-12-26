@@ -248,6 +248,13 @@ export default function PortalPage() {
               <p className="mt-2 text-sm font-medium text-amber-200">
                 — Wondrissa ✨
               </p>
+              <video
+                className="mx-auto mt-5 w-full max-w-md rounded-xl border border-amber-500/30"
+                controls
+                preload="metadata"
+                playsInline
+                src="https://pvyblktstivpxyxtgwon.supabase.co/storage/v1/object/public/app-media/wondrissa/wondrissa-welcome.mp4"
+              />
               <Link
                 href="/portal/community"
                 className="mt-5 inline-block rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-300"
