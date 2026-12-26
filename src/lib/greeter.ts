@@ -3,6 +3,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { getOrCreateConversation } from "@/lib/social";
+import { sendPushToUser } from "@/lib/push";
+import { hasResendEnv, sendReengagementEmail } from "@/lib/email";
 
 /**
  * Wondrissa, the Greeter (activated Dec 18, 2026, at the owner's request;
@@ -37,6 +39,14 @@ import { getOrCreateConversation } from "@/lib/social";
  * has not been applied yet — the DM still lands and the failure is
  * logged as a `notification_failed` activity row instead of breaking
  * the greeting.
+ *
+ * Dec 26, 2026 upgrade: profile nudges and re-engagement DMs are also
+ * mirrored to the member's subscribed devices as Web Push (migration
+ * 020, src/lib/push.ts), and a re-engagement DM also sends its email
+ * twin via Resend (src/lib/email.ts) once the owner's key is set.
+ * Both mirrors fire only in the same moment — and under the same
+ * dedupe rows — as the DM itself, so a member is never contacted
+ * twice in one window; both fail soft and never break a round.
  *
  * Idempotency: every action is deduped by an `activities` row (agent
  * "Wondrissa", a per-action name, detail "user:<uuid>"), so re-running
@@ -448,6 +458,11 @@ export async function welcomeNewMember(
 export interface NudgeOutcome {
   sent: boolean;
   reason?: string;
+  /** Web Push mirror results for this nudge (Dec 26, 2026 upgrade). */
+  pushSent?: number;
+  pushFailed?: number;
+  /** Re-engagement email twin result (Dec 26, 2026 upgrade). */
+  emailSent?: boolean;
 }
 
 /**
@@ -493,7 +508,23 @@ export async function maybeProfileNudge(
   );
   if (!outcome.sent) return { sent: false, reason: outcome.reason };
   await logActivity(admin, actionFor(day), `user:${userId}`);
-  return { sent: true };
+
+  // Web Push mirror (Dec 26, 2026): same moment, same dedupe row —
+  // the DM above is the contact; the push only makes it visible on
+  // the member's lock screen. No subscription = a silent no-op.
+  const push = await sendPushToUser(admin, userId, {
+    title: "Wondrissa",
+    body:
+      day === 2
+        ? `Day 2 — your profile is almost you. Still missing: ${missingSentence(completeness.missing)}.`
+        : `Checking in on you — still missing from your profile: ${missingSentence(completeness.missing)}.`,
+    url: "/portal/profile",
+  }).catch(() => null);
+  return {
+    sent: true,
+    pushSent: push?.sent ?? 0,
+    pushFailed: push?.failed ?? 0,
+  };
 }
 
 // ------------------------------------------------------------ re-engage
@@ -510,6 +541,7 @@ export async function maybeReengagementNudge(
   signupAt: Date,
   lastCheckinDate: string | null,
   now: Date,
+  recipientEmail?: string | null,
 ): Promise<NudgeOutcome> {
   if (now.getTime() - signupAt.getTime() < 3 * DAY_MS) {
     return { sent: false, reason: "too_new" };
@@ -556,7 +588,60 @@ export async function maybeReengagementNudge(
   );
   if (!outcome.sent) return { sent: false, reason: outcome.reason };
   await logActivity(admin, "reengagement_nudge", `user:${userId}`);
-  return { sent: true };
+
+  // Web Push mirror (Dec 26, 2026): same moment, same dedupe row as
+  // the DM — never a second contact, just a lock-screen surface for
+  // it. No subscription = a silent no-op.
+  const push = await sendPushToUser(admin, userId, {
+    title: "Wondrissa",
+    body: "It's been a few quiet days — that's alright. Your next step is still right where you left it.",
+    url: "/portal/messages",
+  }).catch(() => null);
+
+  // Email twin (Dec 26, 2026): fires only with this DM, under this
+  // DM's 7-day dedupe window, and only once the owner's Resend key
+  // exists — until then sendReengagementEmail is a configured no-op.
+  // The extra `reengagement_email` check below is belt-and-braces so
+  // the email can never outrun the DM's own spacing rule.
+  let emailSent = false;
+  if (recipientEmail && hasResendEnv()) {
+    // Same 7-day window as the DM rule: no re-engagement email if one
+    // already went out inside it (the DM gate above normally makes
+    // this unreachable — it is a guard, not the primary dedupe).
+    const windowStart = new Date(now.getTime() - 7 * DAY_MS).toISOString();
+    const { data: recentEmails, error: recentEmailError } = await admin
+      .from("activities")
+      .select("id")
+      .eq("agent", WONDRISSA_DISPLAY_NAME)
+      .eq("action", "reengagement_email")
+      .eq("detail", `user:${userId}`)
+      .gte("created_at", windowStart)
+      .limit(1);
+    const alreadyEmailed =
+      recentEmailError != null || Boolean(recentEmails && recentEmails.length > 0);
+    if (!alreadyEmailed) {
+      const email = await sendReengagementEmail(recipientEmail).catch(
+        () => ({ sent: false, reason: "threw" }) as const,
+      );
+      if (email.sent) {
+        emailSent = true;
+        await logActivity(admin, "reengagement_email", `user:${userId}`);
+      } else {
+        await logActivity(
+          admin,
+          "reengagement_email_failed",
+          `user:${userId} error:${(email.reason ?? "unknown").slice(0, 160)}`,
+        );
+      }
+    }
+  }
+
+  return {
+    sent: true,
+    pushSent: push?.sent ?? 0,
+    pushFailed: push?.failed ?? 0,
+    emailSent,
+  };
 }
 
 // ---------------------------------------------------------------- rounds
@@ -570,6 +655,11 @@ export interface RoundsSummary {
   reengagements: number;
   notificationsMinted: number;
   notificationsFailed: number;
+  /** Web Push mirrors delivered / failed (Dec 26, 2026 upgrade). */
+  pushesSent: number;
+  pushesFailed: number;
+  /** Re-engagement email twins delivered (Dec 26, 2026 upgrade). */
+  emailsSent: number;
   capped: boolean;
 }
 
@@ -600,6 +690,9 @@ export async function runAgentRounds(
     reengagements: 0,
     notificationsMinted: 0,
     notificationsFailed: 0,
+    pushesSent: 0,
+    pushesFailed: 0,
+    emailsSent: 0,
     capped: false,
   };
 
@@ -680,6 +773,8 @@ export async function runAgentRounds(
       ).catch(() => ({ sent: false }) as NudgeOutcome);
       if (nudge.sent) {
         summary.profileNudges += 1;
+        summary.pushesSent += nudge.pushSent ?? 0;
+        summary.pushesFailed += nudge.pushFailed ?? 0;
         outbound += 1;
         messagedThisRun = true;
       }
@@ -698,9 +793,13 @@ export async function runAgentRounds(
         signupAt,
         lastCheckinByUser.get(user.id) ?? null,
         now,
+        user.email ?? null,
       ).catch(() => ({ sent: false }) as NudgeOutcome);
       if (reengagement.sent) {
         summary.reengagements += 1;
+        summary.pushesSent += reengagement.pushSent ?? 0;
+        summary.pushesFailed += reengagement.pushFailed ?? 0;
+        if (reengagement.emailSent) summary.emailsSent += 1;
         outbound += 1;
       }
     }
@@ -722,7 +821,9 @@ export async function runAgentRounds(
     "rounds_completed",
     `considered:${summary.membersConsidered} greeted:${summary.greeted} ` +
       `welcome_dms:${summary.welcomeDms} profile_nudges:${summary.profileNudges} ` +
-      `reengagements:${summary.reengagements} capped:${summary.capped}`,
+      `reengagements:${summary.reengagements} pushes:${summary.pushesSent} ` +
+      `push_failed:${summary.pushesFailed} emails:${summary.emailsSent} ` +
+      `capped:${summary.capped}`,
   );
   await touchWondrissaAgentRow(admin);
   return summary;

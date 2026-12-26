@@ -8,6 +8,7 @@ import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import type { MemberProfile } from "@/lib/social";
 import { PortalNav } from "@/components/PortalNav";
 import { MemberAvatar } from "@/components/MemberAvatar";
+import { PushReminders } from "@/components/PushReminders";
 
 type LoadState = "loading" | "ready" | "setup";
 
@@ -327,6 +328,8 @@ export default function ProfileEditorPage() {
           )}
         </form>
       )}
+
+      {loadState === "ready" && user && <PushReminders />}
 
       {loadState === "ready" && user && (
         <section className="mt-8 rounded-2xl border border-red-900/50 bg-red-950/10 p-6">
