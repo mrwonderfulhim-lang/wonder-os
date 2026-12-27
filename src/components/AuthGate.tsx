@@ -11,7 +11,7 @@ type GateState = "checking" | "signed-in" | "signed-out" | "unconfigured";
 /**
  * Client-side gate with a role split (V1).
  * - Signed out → /login, except the public pages (/login, /signup,
- *   /privacy, /delete-account), which render for everyone.
+ *   /privacy, /delete-account, /claim), which render for everyone.
  * - Role "client" (profiles table) → only /portal; admin routes redirect
  *   to /portal and are never rendered for them.
  * - Role "admin", or no profiles row yet → Mission Control dashboard.
@@ -26,10 +26,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<UserRole | null>(null);
 
   const isLoginPage = pathname === "/login" || pathname === "/signup";
-  // Public legal pages: reachable signed out (Google Play requires a public
-  // privacy policy + account-deletion URL) and never bounced by role rules.
+  // Public pages: reachable signed out (Google Play requires a public
+  // privacy policy + account-deletion URL; /claim is the public Day 7
+  // crossover landing for Wonder: Breathe Awaken trio-beta players) and
+  // never bounced by role rules.
   const isPublicPage =
-    isLoginPage || pathname === "/privacy" || pathname === "/delete-account";
+    isLoginPage ||
+    pathname === "/privacy" ||
+    pathname === "/delete-account" ||
+    pathname === "/claim";
   const isPortalPage = pathname === "/portal" || pathname.startsWith("/portal/");
 
   useEffect(() => {
