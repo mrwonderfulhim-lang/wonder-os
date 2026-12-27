@@ -5,6 +5,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { getOrCreateConversation } from "@/lib/social";
 import { sendPushToUser } from "@/lib/push";
 import { hasResendEnv, sendReengagementEmail } from "@/lib/email";
+import { categorizeMembership, pickNextSurface } from "@/lib/concierge";
 
 /**
  * Wondrissa, the Greeter (activated Dec 18, 2026, at the owner's request;
@@ -644,6 +645,130 @@ export async function maybeReengagementNudge(
   };
 }
 
+// -------------------------------------------------- category concierge
+
+/**
+ * One category concierge DM (owner's ruling, Dec 27, 2026): for a
+ * member with a complete profile, point at the next surface on their
+ * category's shelf (lib/concierge.ts) that they have not been shown in
+ * the last 21 days — Retention members hear about Retention rooms,
+ * product owners about what they own and what is next, free explorers
+ * about the free rooms — so their attention keeps moving through the
+ * app instead of going quiet after onboarding.
+ *
+ * Spacing: at most one category nudge per member per 4 days, never
+ * within 2 days of any other Wondrissa DM (welcome, profile nudge, or
+ * re-engagement), and the 21-day shelf rotation means a surface is
+ * never re-shown inside the window. Members with an incomplete
+ * profile are skipped — the profile-nudge track owns them — and
+ * members under 2 days old are skipped — the welcome track owns the
+ * first days.
+ */
+export async function maybeCategoryNudge(
+  admin: SupabaseClient,
+  wondrissaId: string,
+  userId: string,
+  signupAt: Date,
+  now: Date,
+): Promise<NudgeOutcome> {
+  if (now.getTime() - signupAt.getTime() < 2 * DAY_MS) {
+    return { sent: false, reason: "too_new" };
+  }
+
+  const fields = await fetchProfileFields(admin, userId);
+  const completeness = assessProfile(
+    fields ?? { display_name: null, avatar_url: null, bio: null },
+  );
+  if (!completeness.complete) {
+    return { sent: false, reason: "profile_incomplete" };
+  }
+
+  // The member's category, read off their live entitlements
+  // (expires_at null = held for good; otherwise it must be future).
+  const { data: entitlementRows, error: entitlementsError } = await admin
+    .from("entitlements")
+    .select("product_key, expires_at")
+    .eq("user_id", userId);
+  if (entitlementsError) throw new Error(entitlementsError.message);
+  const liveKeys = (entitlementRows ?? [])
+    .filter(
+      (row) =>
+        !row.expires_at ||
+        new Date(row.expires_at as string).getTime() > now.getTime(),
+    )
+    .map((row) => row.product_key as string);
+  const category = categorizeMembership(liveKeys);
+
+  // History: every Wondrissa contact with this member in the last 21
+  // days. Older rows carry detail exactly "user:<id>"; category rows
+  // carry "user:<id> surface:<key> category:<cat>" — the LIKE prefix
+  // matches both.
+  const since = new Date(now.getTime() - 21 * DAY_MS).toISOString();
+  const { data: contacts, error: contactsError } = await admin
+    .from("activities")
+    .select("action, detail, created_at")
+    .eq("agent", WONDRISSA_DISPLAY_NAME)
+    .like("detail", `user:${userId}%`)
+    .gte("created_at", since);
+  if (contactsError) throw new Error(contactsError.message);
+
+  const shownKeys = new Set<string>();
+  let onCooldown = false;
+  let recentlyContacted = false;
+  const fourDaysAgo = now.getTime() - 4 * DAY_MS;
+  const twoDaysAgo = now.getTime() - 2 * DAY_MS;
+  for (const contact of contacts ?? []) {
+    const at = new Date(contact.created_at as string).getTime();
+    if (contact.action === "category_nudge") {
+      if (at >= fourDaysAgo) onCooldown = true;
+      const match = /surface:(\S+)/.exec((contact.detail as string) ?? "");
+      if (match) shownKeys.add(match[1]);
+    } else if (
+      contact.action === "member_dm_welcomed" ||
+      contact.action === "profile_nudge_day2" ||
+      contact.action === "profile_nudge_day4" ||
+      contact.action === "reengagement_nudge"
+    ) {
+      if (at >= twoDaysAgo) recentlyContacted = true;
+    }
+  }
+  if (onCooldown) return { sent: false, reason: "category_cooldown" };
+  if (recentlyContacted) {
+    return { sent: false, reason: "recently_contacted" };
+  }
+
+  const surface = pickNextSurface(category, shownKeys);
+  if (!surface) return { sent: false, reason: "rotation_complete" };
+
+  const outcome = await sendWondrissaDm(
+    admin,
+    wondrissaId,
+    userId,
+    surface.body,
+  );
+  if (!outcome.sent) return { sent: false, reason: outcome.reason };
+  await logActivity(
+    admin,
+    "category_nudge",
+    `user:${userId} surface:${surface.key} category:${category}`,
+  );
+
+  // Web Push mirror (Dec 26, 2026 pattern): same moment, same dedupe
+  // row as the DM — the push only lands the member on the surface the
+  // DM just pointed at. No subscription = a silent no-op.
+  const push = await sendPushToUser(admin, userId, {
+    title: "Wondrissa",
+    body: surface.pushBody,
+    url: surface.url,
+  }).catch(() => null);
+
+  return {
+    sent: true,
+    pushSent: push?.sent ?? 0,
+    pushFailed: push?.failed ?? 0,
+  };
+}
+
 // ---------------------------------------------------- first-20 promo
 
 /**
@@ -688,6 +813,8 @@ export interface RoundsSummary {
   emailsSent: number;
   /** First-20 promo grants landed this run (Dec 27, 2026). */
   promoGrants: number;
+  /** Category concierge DMs sent this run (Dec 27, 2026). */
+  categoryNudges: number;
   capped: boolean;
 }
 
@@ -696,7 +823,9 @@ export interface RoundsSummary {
  * land a First-20 promo grant if the member qualifies (migration
  * 021, no message involved), greet anyone the signup hook missed
  * (community post + welcome DM),
- * send a due day-2/day-4 profile nudge, then a due re-engagement DM —
+ * send a due day-2/day-4 profile nudge, then a due re-engagement DM,
+ * then a category concierge DM for complete-profile members (the next
+ * unexplored surface in their tier's shelf, lib/concierge.ts) —
  * at most one DM per member per run and ROUNDS_DM_CAP per run. A
  * summary row lands in activities ("rounds_completed") and Wondrissa's
  * agents-table row is refreshed, so Mission Control shows the work.
@@ -724,6 +853,7 @@ export async function runAgentRounds(
     pushesFailed: 0,
     emailsSent: 0,
     promoGrants: 0,
+    categoryNudges: 0,
     capped: false,
   };
 
@@ -840,6 +970,25 @@ export async function runAgentRounds(
         summary.pushesFailed += reengagement.pushFailed ?? 0;
         if (reengagement.emailSent) summary.emailsSent += 1;
         outbound += 1;
+        messagedThisRun = true;
+      }
+    }
+
+    // (d) Category concierge: keep complete-profile members exploring
+    // the rooms of the app their category holds.
+    if (!messagedThisRun) {
+      const categoryNudge = await maybeCategoryNudge(
+        admin,
+        wondrissa.id,
+        user.id,
+        signupAt,
+        now,
+      ).catch(() => ({ sent: false }) as NudgeOutcome);
+      if (categoryNudge.sent) {
+        summary.categoryNudges += 1;
+        summary.pushesSent += categoryNudge.pushSent ?? 0;
+        summary.pushesFailed += categoryNudge.pushFailed ?? 0;
+        outbound += 1;
       }
     }
   }
@@ -852,7 +1001,8 @@ export async function runAgentRounds(
   summary.notificationsMinted =
     summary.welcomeDms +
     summary.profileNudges +
-    summary.reengagements -
+    summary.reengagements +
+    summary.categoryNudges -
     summary.notificationsFailed;
 
   await logActivity(
@@ -862,7 +1012,8 @@ export async function runAgentRounds(
       `welcome_dms:${summary.welcomeDms} profile_nudges:${summary.profileNudges} ` +
       `reengagements:${summary.reengagements} pushes:${summary.pushesSent} ` +
       `push_failed:${summary.pushesFailed} emails:${summary.emailsSent} ` +
-      `promo_grants:${summary.promoGrants} capped:${summary.capped}`,
+      `promo_grants:${summary.promoGrants} category_nudges:${summary.categoryNudges} ` +
+      `capped:${summary.capped}`,
   );
   await touchWondrissaAgentRow(admin);
   return summary;
