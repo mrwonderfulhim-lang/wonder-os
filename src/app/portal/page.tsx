@@ -80,12 +80,29 @@ export default function PortalPage() {
     // columns (social migration not applied yet) → no prompt, no noise.
     const { data: profileRow, error: profileError } = await supabase
       .from("profiles")
-      .select("bio, avatar_url")
+      .select("bio, avatar_url, display_name")
       .eq("id", currentUser.id)
       .maybeSingle();
     if (!profileError && profileRow) {
-      const row = profileRow as { bio: string | null; avatar_url: string | null };
+      const row = profileRow as {
+        bio: string | null;
+        avatar_url: string | null;
+        display_name: string | null;
+      };
       setProfileIncomplete(!row.bio || !row.avatar_url);
+
+      // First-20 promo (Dec 27, 2026): a complete profile is the
+      // claim trigger — the database function (migration 021) checks
+      // every rule itself (cap of 20, signup date, exclusions) and
+      // grants all products if this member qualifies. Best-effort:
+      // before the migration lands, or once the cap is gone, this
+      // simply no-ops. Runs before the Retention check below so a
+      // fresh grant shows in this same page load.
+      if (row.bio && row.avatar_url && row.display_name) {
+        await supabase
+          .rpc("claim_first20_promo", {})
+          .then(() => undefined, () => undefined);
+      }
     }
 
     // Best-effort: does this member hold the Retention Tier? Drives the

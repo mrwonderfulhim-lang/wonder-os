@@ -644,6 +644,32 @@ export async function maybeReengagementNudge(
   };
 }
 
+// ---------------------------------------------------- first-20 promo
+
+/**
+ * First-20 promo (owner's ruling, Dec 27, 2026): the first 20
+ * accounts that sign up AND complete their profile get every product
+ * free, Retention Tier included. All of the rules — the cap, the
+ * signup-date floor, the client/test-account exclusions, profile
+ * completeness, idempotency — live in the claim_first20_promo()
+ * database function (migration 021); this helper only fires it for
+ * one member and reports whether a grant landed.
+ *
+ * Fails soft by design: before migration 021 is applied the RPC
+ * errors, and an error here must never break a round — the promo
+ * simply starts landing once the migration is in.
+ */
+export async function maybeGrantFirst20Promo(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<{ granted: boolean; status?: string }> {
+  const { data, error } = await admin.rpc("claim_first20_promo", {
+    p_user_id: userId,
+  });
+  if (error) return { granted: false, status: "unavailable" };
+  return { granted: data === "granted", status: data as string };
+}
+
 // ---------------------------------------------------------------- rounds
 
 export interface RoundsSummary {
@@ -660,12 +686,16 @@ export interface RoundsSummary {
   pushesFailed: number;
   /** Re-engagement email twins delivered (Dec 26, 2026 upgrade). */
   emailsSent: number;
+  /** First-20 promo grants landed this run (Dec 27, 2026). */
+  promoGrants: number;
   capped: boolean;
 }
 
 /**
  * Wondrissa's daily rounds. For every client member, in order:
- * greet anyone the signup hook missed (community post + welcome DM),
+ * land a First-20 promo grant if the member qualifies (migration
+ * 021, no message involved), greet anyone the signup hook missed
+ * (community post + welcome DM),
  * send a due day-2/day-4 profile nudge, then a due re-engagement DM —
  * at most one DM per member per run and ROUNDS_DM_CAP per run. A
  * summary row lands in activities ("rounds_completed") and Wondrissa's
@@ -693,6 +723,7 @@ export async function runAgentRounds(
     pushesSent: 0,
     pushesFailed: 0,
     emailsSent: 0,
+    promoGrants: 0,
     capped: false,
   };
 
@@ -746,6 +777,14 @@ export async function runAgentRounds(
     }
     const signupAt = new Date(user.created_at);
     let messagedThisRun = false;
+
+    // (0) First-20 promo: if this member qualifies, the grant lands
+    // here — no DM involved, so it never touches the outbound cap
+    // and never waits on the messaging steps below.
+    const promo = await maybeGrantFirst20Promo(admin, user.id).catch(
+      () => ({ granted: false }) as { granted: boolean; status?: string },
+    );
+    if (promo.granted) summary.promoGrants += 1;
 
     // (a) Greet anyone the signup hook missed. welcomeNewMember keys
     // its window off the real clock; with a simulated `now` it simply
@@ -823,7 +862,7 @@ export async function runAgentRounds(
       `welcome_dms:${summary.welcomeDms} profile_nudges:${summary.profileNudges} ` +
       `reengagements:${summary.reengagements} pushes:${summary.pushesSent} ` +
       `push_failed:${summary.pushesFailed} emails:${summary.emailsSent} ` +
-      `capped:${summary.capped}`,
+      `promo_grants:${summary.promoGrants} capped:${summary.capped}`,
   );
   await touchWondrissaAgentRow(admin);
   return summary;
