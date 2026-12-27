@@ -388,6 +388,28 @@ export default function PortalPage() {
             </Link>
           )}
 
+          {hasRetention && (
+            <Link
+              href="/portal/dramas"
+              className="mt-6 block rounded-2xl border border-amber-500/50 bg-amber-500/5 p-6 transition hover:bg-amber-500/10"
+            >
+              <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
+                Retention Tier · Dramas
+              </p>
+              <p className="mt-2 text-base font-medium text-zinc-100">
+                The Drama Room — EMZ DOMAIN
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+                The AI dramas play here for Retention Tier members:
+                EMZ DOMAIN — the Pilot and Episode 1, “The Invitation
+                Layer,” with more stories on the way.
+              </p>
+              <p className="mt-3 text-sm font-medium text-amber-300">
+                Enter the Drama Room →
+              </p>
+            </Link>
+          )}
+
           <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
             <h2 className="text-lg font-medium text-zinc-100">
               Today&apos;s check-in
