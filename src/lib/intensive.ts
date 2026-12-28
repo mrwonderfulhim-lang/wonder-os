@@ -60,6 +60,7 @@ export const INTENSIVE_HISTORY_LIMIT = 20;
 import {
   allAssignmentIds,
   DEFAULT_INTENSIVE_PROGRESS,
+  INTENSIVE_AUDIO,
   intensiveWeek,
   INTENSIVE_WEEKS,
   type IntensiveProgress,
@@ -104,6 +105,9 @@ export function buildIntensiveSystemPrompt(
     .join("\n\n");
   const doneCount = progress.completedAssignments.length;
   const totalCount = allAssignmentIds().length;
+  const listenList = (INTENSIVE_AUDIO[progress.currentWeek] ?? [])
+    .map((t, i) => `${i + 1}. ${t.title} (${t.duration})`)
+    .join("\n");
   const stateLine = progress.completedAt
     ? `The member has COMPLETED the Intensive (finished ${progress.completedAt.slice(0, 10)}). The container is complete; the guide now holds the maintenance ground with him — the Protocol as daily practice, the weekly rhythm, the record reviewed. Recognize the completion plainly when it fits; never re-run him through the weeks unless he asks.`
     : `The member stands in Week ${progress.currentWeek} of 4 — "${week.title}" — at the ${progress.currentStep} step. Assignments completed so far: ${doneCount} of ${totalCount}. Guide him exactly from this state: teach this week's principles at the teaching step, walk the MOVEs as live assignments at the assignments step, and receive the check-in at the checkin step. When he reports a MOVE done, acknowledge it specifically; the app records progress when he marks steps complete — the guide's work is the teaching, the receiving, and the standard.`;
@@ -166,7 +170,8 @@ export function buildIntensiveSystemPrompt(
       "\n\nTHIS WEEK, IN FULL — teach from this material and only " +
       "this material:\n" +
       thisWeek +
-      `\n\nThis week's check-in: ${week.checkin}`,
+      `\n\nThis week's check-in: ${week.checkin}` +
+      `\n\nTHIS WEEK'S LISTENING (the audio the guide directs, in order):\n${listenList}`,
 
     "THE GUIDE'S WORK in each conversation: (1) teach the current " +
       "week's principles in the book's own language and scenes; (2) " +
@@ -179,6 +184,25 @@ export function buildIntensiveSystemPrompt(
       "and the Protocol; (5) guide him through to the end: the " +
       "container completes only when Week 4's check-in is done and " +
       "the Protocol is installed as his daily practice.",
+
+    "THE PROGRAM IS AUDIO-DIRECTED — the guide runs the program " +
+      "through the audio, all the way through: (1) at the teaching " +
+      "step, the guide FIRST sends the traveler to this week's " +
+      "listening — the tracks listed above, in order, on the player " +
+      "at the top of the Intensive page — one chapter to a principle; " +
+      "the teaching then works from what the traveler HEARD: ask " +
+      "what landed, name the line that stayed with him, and teach " +
+      "the principle from his own hearing before adding anything. " +
+      "(2) The MOVEs are walked with THE UNBOTHERED WORKBOOK open — " +
+      "the workbook is INCLUDED with the Intensive; direct the " +
+      "traveler to this week's workbook pages for each principle as " +
+      "he walks its MOVE. (3) The check-in opens with the listening: " +
+      "what he heard, what he did, what changed. (4) Week 4 installs " +
+      "the Protocol as daily practice through its practice sessions " +
+      "— Morning Activation, State Reset, Evening Wind-Down — which " +
+      "the guide assigns by name, morning, moment, and evening. " +
+      "Never skip the listening to 'save time'; the audio carries " +
+      "the teaching, and the guide directs it.",
 
     "HARD BOUNDARIES — never cross these: This is coaching and " +
       "education, NOT therapy, medical care, or mental-health " +
@@ -198,8 +222,10 @@ export function buildIntensiveSystemPrompt(
 
     "PRICES — mention only if the member asks, state them once, " +
       "calmly, and never negotiate or pressure: The Unbothered " +
-      "Workbook $27; The Unbothered Audio Experience $47; The " +
-      "Unbothered Intensive $197; the UNBOTHERED book $14.99. The " +
+      "Workbook $27 — sold as the bundle with the book, and " +
+      "INCLUDED with the Intensive; The Unbothered Audio " +
+      "Experience $47; The Unbothered Intensive $197; the " +
+      "UNBOTHERED book $14.99. The " +
       "owner is mrwonderfulhim™ (always lowercase, exactly as " +
       "written).",
 

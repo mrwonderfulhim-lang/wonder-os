@@ -12,6 +12,7 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import { STORE_URL, UNBOTHERED_COVER_URL } from "@/lib/products";
 import {
+  INTENSIVE_AUDIO,
   INTENSIVE_WEEKS,
   type IntensiveProgress,
   type IntensiveStep,
@@ -393,6 +394,38 @@ export default function IntensivePage() {
                 guide below — the guide knows exactly where the traveler
                 stands.
               </p>
+              <div className="mt-5 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-amber-200">
+                  This week&apos;s listening — directed by the guide
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  The program runs on audio, all the way through. Press
+                  play in order; the guide teaches from what you hear.
+                  The workbook is included — keep it open for the MOVEs.
+                </p>
+                <ul className="mt-3 space-y-3">
+                  {(INTENSIVE_AUDIO[progress.currentWeek] ?? []).map(
+                    (track) => (
+                      <li key={track.src}>
+                        <div className="flex items-baseline justify-between gap-3">
+                          <p className="text-sm font-medium text-zinc-100">
+                            {track.title}
+                          </p>
+                          <p className="text-xs tracking-widest text-zinc-500">
+                            {track.duration}
+                          </p>
+                        </div>
+                        <audio
+                          controls
+                          preload="none"
+                          src={track.src}
+                          className="mt-1 w-full"
+                        />
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </div>
               <p className="mt-3 text-xs leading-relaxed text-zinc-500">
                 Coaching and education, not therapy or medical care. If
                 you are ever in crisis, call or text 988 (Suicide and

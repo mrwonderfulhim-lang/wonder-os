@@ -500,12 +500,14 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
   },
   {
     product_key: UNBOTHERED_WORKBOOK_PRODUCT_KEY,
-    title: "The Unbothered Workbook",
+    title: "UNBOTHERED + The Unbothered Workbook (Bundle)",
     description:
-      "The working companion to UNBOTHERED: the audits, the logs, and " +
-      "the written practices behind all ten principles — the state " +
-      "log, the expectation audit, the results log, the truth " +
-      "document, and The Unbothered Protocol on paper.",
+      "The bundle at the workbook's price: the full UNBOTHERED book " +
+      "(PDF + EPUB) PLUS The Unbothered Workbook — the working " +
+      "companion to the book: the audits, the logs, and the written " +
+      "practices behind all ten principles — the state log, the " +
+      "expectation audit, the results log, the truth document, and " +
+      "The Unbothered Protocol on paper.",
     content_ref: UNBOTHERED_WORKBOOK_PATH,
     sort_order: 40,
     author: "mrwonderfulhim™",
@@ -532,10 +534,13 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     product_key: UNBOTHERED_INTENSIVE_PRODUCT_KEY,
     title: "The Unbothered Intensive",
     description:
-      "Four weeks inside UNBOTHERED, guided to the end: the ten " +
-      "principles in order, every MOVE assigned and checked in, " +
-      "closing with The Unbothered Protocol installed as a daily " +
-      "practice. Guided in the app by the Intensive Guide.",
+      "A 4-week AUDIO-DIRECTED program run by an agent guide in the " +
+      "app: each week the guide sends the traveler to the week's " +
+      "listening — the UNBOTHERED audio, chapter by chapter — then " +
+      "teaches from what he heard, assigns the MOVEs and the " +
+      "workbook work, and receives the check-in. The Unbothered " +
+      "Workbook is included. Ten principles in order, closing with " +
+      "The Unbothered Protocol installed as a daily practice.",
     content_ref: UNBOTHERED_INTENSIVE_PATH,
     sort_order: 50,
     author: "mrwonderfulhim™",

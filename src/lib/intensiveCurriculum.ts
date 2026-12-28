@@ -8,6 +8,13 @@
  * book's own MOVEs, verbatim. Each week runs teaching -> assignments
  * -> check-in; Week 4's check-in completes the container.
  *
+ * AUDIO-DIRECTED (owner's ruling, Dec 28, 2026): the Intensive is an
+ * audio-directed program run by the guide agent. Each week's teaching
+ * is carried by that week's listening — the UNBOTHERED audio tracks in
+ * INTENSIVE_AUDIO below — which the guide assigns in order before it
+ * teaches, assigns the MOVEs and the workbook work, and receives the
+ * check-in. The Unbothered Workbook is included with the Intensive.
+ *
  * This module carries no server-only code so both the Intensive page
  * (client) and the guide's server module (src/lib/intensive.ts) can
  * share it.
@@ -357,3 +364,53 @@ export function nextStep(
   };
 }
 
+
+/* ------------------------------------------------------------ audio
+ * The program's listening, week by week — the same hosted tracks the
+ * Audio Experience plays (Supabase app-media, unbothered-audio/).
+ * Chapters map 1:1 to principles; Week 4 adds the Protocol practice
+ * sessions the principle installs as daily practice.
+ */
+export interface IntensiveTrack {
+  title: string;
+  duration: string;
+  src: string;
+}
+
+const AUDIO_BASE =
+  "https://pvyblktstivpxyxtgwon.supabase.co/storage/v1/object/public/app-media/unbothered-audio";
+
+const T = (title: string, duration: string, file: string): IntensiveTrack => ({
+  title,
+  duration,
+  src: `${AUDIO_BASE}/${file}`,
+});
+
+export const INTENSIVE_AUDIO: Record<number, IntensiveTrack[]> = {
+  1: [
+    T("A Note Before We Begin", "3:25", "note.mp3"),
+    T("Introduction — Peace Is a Skill. Not Luck.", "4:26", "intro.mp3"),
+    T("Chapter 1 — Say Less. Move with Intention.", "9:39", "ch01.mp3"),
+    T("Chapter 2 — Don't Let Feelings Override Your Standards", "9:50", "ch02.mp3"),
+    T("Chapter 3 — Lower Your Dependence. Not Your Standards.", "8:52", "ch03.mp3"),
+  ],
+  2: [
+    T("Chapter 4 — Let Your Results Do the Talking", "8:13", "ch04.mp3"),
+    T("Chapter 5 — Stop People-Pleasing", "10:42", "ch05.mp3"),
+    T("Chapter 6 — Learn to Say No Without a Sermon", "9:57", "ch06.mp3"),
+  ],
+  3: [
+    T("Chapter 7 — Progress Over Perfection. Always.", "8:57", "ch07.mp3"),
+    T("Chapter 8 — Stand Firm in Your Truth", "8:44", "ch08.mp3"),
+    T("Chapter 9 — Your Haters Are Your Fans", "9:21", "ch09.mp3"),
+  ],
+  4: [
+    T("Chapter 10 — The Unbothered Protocol", "11:19", "ch10.mp3"),
+    T("Closing", "4:35", "closing.mp3"),
+    T("Morning Activation — the Protocol, morning", "3:10", "morning-activation.mp3"),
+    T("State Reset — the Protocol, in the moment", "3:14", "state-reset.mp3"),
+    T("Evening Wind-Down — the Protocol, evening", "3:19", "evening-winddown.mp3"),
+    T("The Unbothered Man's Prayer", "3:01", "the-unbothered-mans-prayer.mp3"),
+    T("The Reframe Sessions", "4:55", "the-reframe-sessions.mp3"),
+  ],
+};
