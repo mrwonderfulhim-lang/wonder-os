@@ -46,6 +46,12 @@ export interface Course {
   /** Any one of these product keys opens the course on its own. */
   productKeys: string[];
   rooms: CourseRoom[];
+  /**
+   * Blueprint courses: the full course framework is written and saved
+   * (the Academy's production blueprint) but the lessons are not built
+   * yet. Rendered as in-production, never as locked-for-sale.
+   */
+  blueprint?: boolean;
 }
 
 export const COURSES: Course[] = [
@@ -94,6 +100,21 @@ export const COURSES: Course[] = [
     lessons: "7 chapters",
     productKeys: [SEVEN_ADDICTIONS_PRODUCT_KEY],
     rooms: [{ label: "Read the book", href: "/portal/library/7-addictions" }],
+  },
+  {
+    key: "heart-reset",
+    title: "The Heart Reset™",
+    tagline:
+      "The 8-week course — SOAR Through The Wonder: Awakening, " +
+      "Self-Awareness, Ownership, Alignment, Rise, Fully LOADed. " +
+      "The blueprint is complete (framework + the WonderSafe™ " +
+      "breathwork track); the lessons are in production. The " +
+      "breathwork anchors it trains on are already live in " +
+      "WonderSafe™ for every member.",
+    lessons: "8 weeks · SOAR Through The Wonder · breathwork track",
+    productKeys: [],
+    rooms: [{ label: "WonderSafe™ — the breathwork anchors", href: "/portal/library/wondersafe" }],
+    blueprint: true,
   },
 ];
 

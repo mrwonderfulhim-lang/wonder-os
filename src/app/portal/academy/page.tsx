@@ -57,7 +57,10 @@ export default function AcademyPage() {
 
   const hasPass = heldKeys.has("academy-pass");
   const hasRetention = heldKeys.has("retention-49");
-  const openCount = COURSES.filter((c) => courseIsOpen(c, heldKeys)).length;
+  const openCount = COURSES.filter(
+    (c) => !c.blueprint && courseIsOpen(c, heldKeys),
+  ).length;
+  const liveCourseCount = COURSES.filter((c) => !c.blueprint).length;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-16">
@@ -95,7 +98,7 @@ export default function AcademyPage() {
                 ? "Retention Tier held — the whole Academy is open to you, plus the premium rooms below."
                 : hasPass
                   ? "Academy Pass held — every course below is open to you."
-                  : `You hold ${openCount} of ${COURSES.length} courses outright. The Academy Pass opens them all.`}
+                  : `You hold ${openCount} of ${liveCourseCount} courses outright. The Academy Pass opens them all.`}
             </p>
             {!hasPass && !hasRetention && (
               <p className="mt-2 text-sm">
@@ -135,12 +138,18 @@ export default function AcademyPage() {
                     </h2>
                     <span
                       className={
-                        open
-                          ? "text-xs font-semibold uppercase tracking-widest text-emerald-300"
-                          : "text-xs font-semibold uppercase tracking-widest text-zinc-500"
+                        course.blueprint
+                          ? "text-xs font-semibold uppercase tracking-widest text-amber-200"
+                          : open
+                            ? "text-xs font-semibold uppercase tracking-widest text-emerald-300"
+                            : "text-xs font-semibold uppercase tracking-widest text-zinc-500"
                       }
                     >
-                      {open ? "Open" : "Locked"}
+                      {course.blueprint
+                        ? "Blueprint — in production"
+                        : open
+                          ? "Open"
+                          : "Locked"}
                     </span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-zinc-300">
@@ -151,7 +160,7 @@ export default function AcademyPage() {
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {course.rooms.map((room) =>
-                      open ? (
+                      open || course.blueprint ? (
                         <Link
                           key={room.href}
                           href={room.href}
