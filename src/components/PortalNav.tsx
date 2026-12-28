@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/portal/soar", label: "SOAR" },
   { href: "/portal/dramas", label: "Dramas" },
   { href: "/portal/library", label: "My Library" },
+  { href: "/portal/academy", label: "Academy" },
   { href: "/portal/music", label: "Music" },
   { href: "/portal/community", label: "Community" },
   { href: "/portal/members", label: "Members" },

@@ -346,6 +346,8 @@ export const UNBOTHERED_AUDIO_PRODUCT_KEY = "audio-unbothered";
 export const UNBOTHERED_AUDIO_PATH = "/portal/library/unbothered-audio";
 
 export const UNBOTHERED_INTENSIVE_PRODUCT_KEY = "intensive-unbothered";
+export const ACADEMY_PASS_PRODUCT_KEY = "academy-pass";
+export const RETENTION_PRODUCT_KEY = "retention-49";
 export const UNBOTHERED_INTENSIVE_PATH = "/portal/intensive";
 
 /* --------------------------------------- Journey Into The Wonder™
@@ -546,6 +548,24 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "The Unbothered Suite",
     price_label: "$197",
+    cover_url: UNBOTHERED_COVER_URL,
+  },
+  {
+    product_key: ACADEMY_PASS_PRODUCT_KEY,
+    title: "Wonder Academy Pass",
+    description:
+      "The wide door into Wonder OS: every course in the Academy — " +
+      "the lessons, the in-lesson guide, the final checks and the " +
+      "completion certificates — for one monthly pass. UNBOTHERED, " +
+      "Journey Into The Wonder™, 7 Signs and 7 Addictions, read and " +
+      "heard in the app, at the traveler's own pace. The Retention " +
+      "Tier holds everything in the Academy PLUS the premium rooms: " +
+      "the Intensive, SOAR, and the Drama Room.",
+    content_ref: "/portal/academy",
+    sort_order: 55,
+    author: "mrwonderfulhim™",
+    collection: "Wonder Academy",
+    price_label: "$19.99/mo",
     cover_url: UNBOTHERED_COVER_URL,
   },
 ];

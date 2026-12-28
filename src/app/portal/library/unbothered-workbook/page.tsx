@@ -9,6 +9,10 @@ import {
   UNBOTHERED_COVER_URL,
   UNBOTHERED_WORKBOOK_PRODUCT_KEY,
 } from "@/lib/products";
+import {
+  ACADEMY_PASS_PRODUCT_KEY,
+  RETENTION_PRODUCT_KEY,
+} from "@/lib/products";
 import { PortalNav } from "@/components/PortalNav";
 
 type LoadState = "loading" | "ready" | "locked" | "setup";
@@ -49,7 +53,11 @@ export default function UnbotheredWorkbookPage() {
         .from("entitlements")
         .select("product_key, expires_at")
         .eq("user_id", user.id)
-        .eq("product_key", UNBOTHERED_WORKBOOK_PRODUCT_KEY);
+        .in("product_key", [
+          UNBOTHERED_WORKBOOK_PRODUCT_KEY,
+          ACADEMY_PASS_PRODUCT_KEY,
+          RETENTION_PRODUCT_KEY,
+        ]);
       if (cancelled) return;
       if (error) {
         setLoadState("setup");

@@ -10,6 +10,10 @@ import {
   STORE_URL,
 } from "@/lib/products";
 import {
+  ACADEMY_PASS_PRODUCT_KEY,
+  RETENTION_PRODUCT_KEY,
+} from "@/lib/products";
+import {
   SEVEN_SIGNS_SECTIONS,
   type SevenSignsBlock,
 } from "@/lib/sevenSignsContent";
@@ -97,7 +101,11 @@ export default function SevenSignsPage() {
         .from("entitlements")
         .select("product_key, expires_at")
         .eq("user_id", user.id)
-        .eq("product_key", SEVEN_SIGNS_PRODUCT_KEY);
+        .in("product_key", [
+          SEVEN_SIGNS_PRODUCT_KEY,
+          ACADEMY_PASS_PRODUCT_KEY,
+          RETENTION_PRODUCT_KEY,
+        ]);
       if (cancelled) return;
       if (error) {
         setLoadState("setup");

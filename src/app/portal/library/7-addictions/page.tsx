@@ -10,6 +10,10 @@ import {
   STORE_URL,
 } from "@/lib/products";
 import {
+  ACADEMY_PASS_PRODUCT_KEY,
+  RETENTION_PRODUCT_KEY,
+} from "@/lib/products";
+import {
   SEVEN_ADDICTIONS_SECTIONS,
   type SevenAddictionsBlock,
 } from "@/lib/sevenAddictionsContent";
@@ -97,7 +101,11 @@ export default function SevenAddictionsPage() {
         .from("entitlements")
         .select("product_key, expires_at")
         .eq("user_id", user.id)
-        .eq("product_key", SEVEN_ADDICTIONS_PRODUCT_KEY);
+        .in("product_key", [
+          SEVEN_ADDICTIONS_PRODUCT_KEY,
+          ACADEMY_PASS_PRODUCT_KEY,
+          RETENTION_PRODUCT_KEY,
+        ]);
       if (cancelled) return;
       if (error) {
         setLoadState("setup");
