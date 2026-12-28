@@ -100,13 +100,23 @@ export default function AcademyPage() {
             {!hasPass && !hasRetention && (
               <p className="mt-2 text-sm">
                 <a
-                  href={STORE_URL}
+                  href="https://square.link/u/2iASkl9j"
                   className="font-semibold text-amber-200 underline"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Get the Academy Pass — $19.99/mo at the store →
-                </a>
+                  Get the Academy Pass — $19.99/mo via Square →
+                </a>{" "}
+                <a
+                  href="https://whop.com/the-wonderful-you/wonder-academy-pass"
+                  className="font-semibold text-amber-200 underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  or on Whop →
+                </a>{" "}
+                (On the Square page, choose the Subscription option —
+                monthly, cancel anytime.)
               </p>
             )}
           </section>
