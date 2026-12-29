@@ -8,22 +8,22 @@ import {
   type FormEvent,
 } from "react";
 import type { User } from "@supabase/supabase-js";
+import Link from "next/link";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import { PortalNav } from "@/components/PortalNav";
 import {
   buildReflectionsExport,
+  reflectionModuleTitle,
   relativeTime,
+  REFLECTION_MODULES,
   type ReflectionEntry,
+  type ReflectionModule,
 } from "@/lib/reflections";
 
 type LoadState = "loading" | "ready" | "setup";
 
 function moduleTitleFor(moduleId: string | null): string {
-  if (!moduleId) return "Free writing";
-  return moduleId
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  return reflectionModuleTitle(moduleId);
 }
 
 export default function ReflectionsPage() {
@@ -40,6 +40,13 @@ export default function ReflectionsPage() {
   const [editBody, setEditBody] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [selectedModule, setSelectedModule] =
+    useState<ReflectionModule | null>(null);
+  const [moduleDraft, setModuleDraft] = useState("");
+  const [moduleSaving, setModuleSaving] = useState(false);
+  const [moduleSaveMessage, setModuleSaveMessage] = useState<string | null>(
+    null,
+  );
 
   const loadEntries = useCallback(async (currentUser: User) => {
     const supabase = getSupabaseAuthClient();
@@ -132,6 +139,32 @@ export default function ReflectionsPage() {
     setDraftPrompt("");
     setDraftBody("");
     setSaveMessage("Saved. It's yours — kept here, only for you.");
+    void loadEntries(user);
+  }
+
+  async function handleModuleSave(event: FormEvent) {
+    event.preventDefault();
+    const supabase = getSupabaseAuthClient();
+    if (!supabase || !user || !selectedModule || !moduleDraft.trim()) return;
+    setModuleSaving(true);
+    setModuleSaveMessage(null);
+    const { error } = await supabase.from("reflections").insert({
+      user_id: user.id,
+      module_id: selectedModule.id,
+      prompt: selectedModule.prompt,
+      body: moduleDraft.trim(),
+    });
+    setModuleSaving(false);
+    if (error) {
+      setModuleSaveMessage(
+        "That reflection could not be saved yet — your journal is still being set up. Try again soon.",
+      );
+      return;
+    }
+    setModuleDraft("");
+    setModuleSaveMessage(null);
+    setSelectedModule(null);
+    setFilter(selectedModule.id);
     void loadEntries(user);
   }
 
@@ -254,7 +287,132 @@ export default function ReflectionsPage() {
 
       {loadState === "ready" && (
         <>
-          <section className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+          <section className="mt-10 rounded-2xl border border-violet-900/50 bg-violet-950/20 p-6">
+            <p className="text-xs font-semibold tracking-[0.25em] text-violet-300/90 uppercase">
+              Heart Reset Reflections
+            </p>
+            <h2 className="mt-2 text-lg font-medium text-zinc-100">
+              A gentle path forward
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
+              Five self-guided reflections, ported from The Wonder
+              Companion. There&apos;s no right order and no pressure to
+              complete — choose what calls to you today. These are
+              reflections, a doorway beside the work; the Heart Reset™
+              course itself lives in your Library.
+            </p>
+
+            {!selectedModule ? (
+              <div className="mt-5 space-y-3">
+                {REFLECTION_MODULES.map((module) => (
+                  <button
+                    key={module.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedModule(module);
+                      setModuleSaveMessage(null);
+                    }}
+                    className="flex w-full items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-4 text-left transition hover:border-violet-500/50"
+                  >
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-500/10 text-2xl">
+                      {module.icon}
+                    </span>
+                    <span className="flex-1">
+                      <span className="block text-base font-medium text-zinc-100">
+                        {module.title}
+                      </span>
+                      <span className="block text-sm text-zinc-400">
+                        {module.subtitle}
+                      </span>
+                    </span>
+                    <span className="text-zinc-500">→</span>
+                  </button>
+                ))}
+                <p className="pt-2 text-center text-sm text-zinc-500">
+                  No streaks. No scores. Just you, choosing peace.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedModule(null)}
+                  className="text-sm text-zinc-400 transition hover:text-white"
+                >
+                  ← Back to the reflections
+                </button>
+                <div className="mt-4 text-center">
+                  <span className="text-4xl">{selectedModule.icon}</span>
+                  <h3 className="mt-2 text-2xl font-semibold text-amber-50">
+                    {selectedModule.title}
+                  </h3>
+                  <p className="text-sm text-zinc-400">
+                    {selectedModule.subtitle}
+                  </p>
+                </div>
+
+                <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-6">
+                  <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase">
+                    Reflection
+                  </p>
+                  <p className="mt-3 leading-relaxed text-zinc-100">
+                    {selectedModule.reflection}
+                  </p>
+                </div>
+
+                <div className="mt-4 rounded-2xl bg-violet-500/10 p-6">
+                  <p className="text-xs font-semibold tracking-[0.2em] text-violet-300/90 uppercase">
+                    Permission
+                  </p>
+                  <p className="mt-3 text-lg leading-relaxed text-zinc-100 italic">
+                    &ldquo;{selectedModule.permission}&rdquo;
+                  </p>
+                </div>
+
+                <div className="mt-4 rounded-2xl border border-violet-900/50 bg-violet-950/30 p-6">
+                  <p className="text-xs font-semibold tracking-[0.2em] text-violet-300/90 uppercase">
+                    Gentle prompt
+                  </p>
+                  <p className="mt-3 leading-relaxed text-zinc-100">
+                    {selectedModule.prompt}
+                  </p>
+                  <form onSubmit={handleModuleSave} className="mt-4">
+                    <textarea
+                      value={moduleDraft}
+                      onChange={(event) => setModuleDraft(event.target.value)}
+                      rows={5}
+                      required
+                      placeholder="Write it here — it saves to your journal, only for you..."
+                      className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white outline-none placeholder:text-zinc-600 focus:border-violet-500/60"
+                    />
+                    <button
+                      type="submit"
+                      disabled={moduleSaving || !moduleDraft.trim()}
+                      className="mt-3 rounded-lg bg-violet-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-300 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {moduleSaving ? "Saving..." : "Save to my journal"}
+                    </button>
+                    {moduleSaveMessage && (
+                      <p className="mt-3 text-sm text-amber-200">
+                        {moduleSaveMessage}
+                      </p>
+                    )}
+                  </form>
+                </div>
+
+                <p className="mt-5 text-center">
+                  <Link
+                    href="/portal/wondrissa"
+                    className="text-sm font-medium text-violet-300 transition hover:text-violet-200"
+                  >
+                    ✨ Talk about this with Wondrissa
+                  </Link>
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
             <h2 className="text-lg font-medium text-zinc-100">
               Write a reflection
             </h2>
