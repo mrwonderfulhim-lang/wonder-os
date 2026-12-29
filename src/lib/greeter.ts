@@ -317,6 +317,9 @@ function welcomeDmBody(completeness: ProfileCompleteness): string {
     "2. Do today's check-in and practice in the portal — Day 1 counts.\n" +
     "3. Look around — the Music room is open, and the Never Lost " +
     "masterclass is waiting on the Live page.\n\n" +
+    "One thing before you go — reply right here and tell me: what " +
+    "made you join today? I read every answer, and it shapes what " +
+    "we build next in this house.\n\n" +
     "You were never lost. Only forgotten. Remember who you are. " +
     "— Wondrissa ✨"
   );
