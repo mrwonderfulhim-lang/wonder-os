@@ -33,6 +33,7 @@ import {
   UNBOTHERED_WORKBOOK_PRODUCT_KEY,
 } from "@/lib/products";
 import { HEART_RESET_COURSE_PRODUCT_KEY } from "@/lib/heartResetContent";
+import { AI_SIDE_HUSTLE_PRODUCT_KEY } from "@/lib/aiSideHustleContent";
 
 export interface CourseRoom {
   label: string;
@@ -116,6 +117,22 @@ export const COURSES: Course[] = [
     rooms: [
       { label: "Enter the course", href: "/portal/library/heart-reset" },
       { label: "WonderSafe™ — the breathwork anchors", href: "/portal/library/wondersafe" },
+    ],
+  },
+  {
+    key: "ai-side-hustle",
+    title: "The AI Side Hustle",
+    tagline:
+      "A beginner-friendly course on using AI tools like ChatGPT " +
+      "to start a digital side hustle — five simple modules built " +
+      "on one formula: AI + Niche + Problem + Distribution = " +
+      "Income, with the full business stack (positioning, " +
+      "packages, proposals, onboarding) and Wonder Press™ as the " +
+      "running real-world example.",
+    lessons: "5 modules · the formula · the business stack · first-7-days plan",
+    productKeys: [AI_SIDE_HUSTLE_PRODUCT_KEY],
+    rooms: [
+      { label: "Enter the course", href: "/portal/library/ai-side-hustle" },
     ],
   },
 ];
