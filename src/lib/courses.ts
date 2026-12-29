@@ -32,6 +32,7 @@ import {
   UNBOTHERED_PRODUCT_KEY,
   UNBOTHERED_WORKBOOK_PRODUCT_KEY,
 } from "@/lib/products";
+import { HEART_RESET_COURSE_PRODUCT_KEY } from "@/lib/heartResetContent";
 
 export interface CourseRoom {
   label: string;
@@ -105,16 +106,17 @@ export const COURSES: Course[] = [
     key: "heart-reset",
     title: "The Heart Reset™",
     tagline:
-      "The 8-week course — SOAR Through The Wonder: Awakening, " +
-      "Self-Awareness, Ownership, Alignment, Rise, Fully LOADed. " +
-      "The blueprint is complete (framework + the WonderSafe™ " +
-      "breathwork track); the lessons are in production. The " +
-      "breathwork anchors it trains on are already live in " +
-      "WonderSafe™ for every member.",
+      "The 8-week flagship course — SOAR Through The Wonder: " +
+      "Awakening, the Cost of Disconnection, Self-Awareness, " +
+      "Ownership, Emotional Release, Alignment, Rise, Fully " +
+      "LOADed. Every week teaches one NLP reframe and trains it " +
+      "into the body with its WonderSafe™ breathwork anchor.",
     lessons: "8 weeks · SOAR Through The Wonder · breathwork track",
-    productKeys: [],
-    rooms: [{ label: "WonderSafe™ — the breathwork anchors", href: "/portal/library/wondersafe" }],
-    blueprint: true,
+    productKeys: [HEART_RESET_COURSE_PRODUCT_KEY],
+    rooms: [
+      { label: "Enter the course", href: "/portal/library/heart-reset" },
+      { label: "WonderSafe™ — the breathwork anchors", href: "/portal/library/wondersafe" },
+    ],
   },
 ];
 
