@@ -383,6 +383,24 @@ export default function PortalPage() {
             </p>
           </Link>
 
+          <Link
+            href="/portal/wondrissa"
+            className="mt-6 block rounded-2xl border border-violet-900/50 bg-violet-950/20 p-6 transition hover:bg-violet-950/40"
+          >
+            <p className="text-xs font-semibold tracking-[0.2em] text-violet-300/90 uppercase">
+              ✨ Wondrissa — your companion
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              Not a lesson — company. Wondrissa is here whenever something
+              is heavy: a feeling, a moment, a question you can&apos;t say
+              anywhere else. One gentle question at a time. You&apos;re
+              not broken — you&apos;re remembering.
+            </p>
+            <p className="mt-3 text-sm font-medium text-violet-300">
+              Talk to Wondrissa →
+            </p>
+          </Link>
+
           {hasRetention && (
             <Link
               href="/portal/soar"
