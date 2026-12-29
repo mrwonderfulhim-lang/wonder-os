@@ -166,6 +166,32 @@ export function buildCompanionSystemPrompt(): string {
   ].join("\n\n");
 }
 
+/**
+ * The guest variant of the companion prompt, for the public embed
+ * (item 5 of the six). Same persona, same hard boundaries; the only
+ * differences are the ones honesty requires: this visitor is not a
+ * member, nothing they say is saved, and the door into the house —
+ * the free signup — may be named once, lightly, if it genuinely
+ * fits. Never a pitch; the persona's never-salesy rule governs.
+ */
+export function buildGuestCompanionSystemPrompt(): string {
+  return [
+    buildCompanionSystemPrompt(),
+    "THIS VISITOR (different from the member room): you are meeting " +
+      "a visitor on a public page — they are not a member of Wonder " +
+      "OS, you do not know their name or story beyond what they tell " +
+      "you here, and nothing from this conversation is saved after " +
+      "they close it. Welcome them exactly as warmly. If — and only " +
+      "if — they ask how to keep going, or the conversation reaches " +
+      "a natural door, you may mention once, lightly, that this room " +
+      "lives inside Wonder OS and joining is free at " +
+      "wonder-os.vercel.app/signup, where Wondrissa keeps her real " +
+      "room and their words can be kept. Never repeat the mention, " +
+      "never press it, and never let it interrupt care — especially " +
+      "never in a heavy moment.",
+  ].join("\n\n");
+}
+
 /** Load recent persisted exchanges (oldest → newest). Fails soft to []. */
 export async function loadCompanionHistory(
   admin: SupabaseClient,
