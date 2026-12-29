@@ -14,6 +14,7 @@ import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import {
   fetchMemberProfiles,
   formatWhen,
+  isWondrissaProfile,
   memberName,
   otherMember,
   profileMap,
@@ -40,6 +41,7 @@ export default function MessageThreadPage({
   const [blockedPair, setBlockedPair] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [awaitingReply, setAwaitingReply] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const userRef = useRef<User | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -96,6 +98,14 @@ export default function MessageThreadPage({
       const loaded = (messagesResult.data ?? []) as Message[];
       setMessages(loaded);
       setLoadState("ready");
+      // Wondrissa has answered (her reply is the newest message) —
+      // the "thinking" line can rest.
+      if (
+        loaded.length > 0 &&
+        loaded[loaded.length - 1].sender_id !== currentUser.id
+      ) {
+        setAwaitingReply(false);
+      }
 
       if (markRead) {
         const unreadIds = loaded
@@ -166,6 +176,34 @@ export default function MessageThreadPage({
     }
     setDraft("");
     void loadThread(user, false);
+
+    // Two-way agents (owner's rule, Dec 29, 2026): a message to
+    // Wondrissa is answered — by the Category Concierge when the
+    // thread's latest nudge was a shelf nudge, by Wondrissa the
+    // Companion otherwise. The engine derives everything server-side
+    // from the pair; this call only tells it a reply may be due. Her
+    // answer lands in this thread and the poll above picks it up.
+    if (isWondrissaProfile(other)) {
+      setAwaitingReply(true);
+      void (async () => {
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          const token = sessionData.session?.access_token;
+          if (!token) {
+            setAwaitingReply(false);
+            return;
+          }
+          await fetch("/api/agents/reply", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        } catch {
+          // A failed trigger never breaks the thread — the message
+          // itself already landed.
+        }
+        if (userRef.current) void loadThread(userRef.current, false);
+      })();
+    }
   }
 
   return (
@@ -273,6 +311,11 @@ export default function MessageThreadPage({
                   </div>
                 );
               })}
+              {awaitingReply && (
+                <p className="text-xs tracking-widest text-zinc-500">
+                  WONDRISSA IS THINKING...
+                </p>
+              )}
               <div ref={bottomRef} />
             </div>
 
