@@ -383,10 +383,7 @@ export default function PortalPage() {
             </p>
           </Link>
 
-          <Link
-            href="/portal/wondrissa"
-            className="mt-6 block rounded-2xl border border-violet-900/50 bg-violet-950/20 p-6 transition hover:bg-violet-950/40"
-          >
+          <section className="mt-6 rounded-2xl border border-violet-900/50 bg-violet-950/20 p-6">
             <p className="text-xs font-semibold tracking-[0.2em] text-violet-300/90 uppercase">
               ✨ Wondrissa — your companion
             </p>
@@ -396,10 +393,21 @@ export default function PortalPage() {
               anywhere else. One gentle question at a time. You&apos;re
               not broken — you&apos;re remembering.
             </p>
-            <p className="mt-3 text-sm font-medium text-violet-300">
-              Talk to Wondrissa →
-            </p>
-          </Link>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link
+                href="/portal/wondrissa"
+                className="rounded-lg bg-violet-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-300"
+              >
+                Talk to Wondrissa
+              </Link>
+              <Link
+                href="/portal/calm"
+                className="rounded-lg border border-violet-500/60 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-500/10"
+              >
+                🛡 Emergency Calm
+              </Link>
+            </div>
+          </section>
 
           {hasRetention && (
             <Link

@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import type { User } from "@supabase/supabase-js";
+import Link from "next/link";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import { PortalNav } from "@/components/PortalNav";
 
@@ -214,6 +215,12 @@ export default function WondrissaPage() {
               in crisis, call or text 988 (Suicide and Crisis Lifeline)
               — that is the strong move.
             </p>
+            <Link
+              href="/portal/calm"
+              className="mt-5 block rounded-xl border border-violet-500/50 bg-violet-500/10 px-4 py-3 text-center text-sm font-semibold text-violet-100 transition hover:bg-violet-500/20"
+            >
+              🛡 Emergency Calm — no words, just breathe
+            </Link>
           </section>
 
           <section className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-6">
