@@ -64,6 +64,10 @@ export const HEART_RESET_SECTIONS: HeartResetSection[] = [
       },
       {
         t: "p",
+        text: "One more thing about how this course is built: **nothing here is school.** You will not be tested, and there is no homework to hand in. The few tools inside are pocket-sized on purpose — three lines in a notebook, four breaths, one small proof a week — repeated daily until they stop being techniques and start being reflexes. That is deliberate. The subconscious does not learn from lectures; it learns from **repetition** — W.I.R.E.™: Wonder → Inspiration → Repetition → Emotion + Repetition. Small, daily, felt, repeated. That is how second nature is built.",
+      },
+      {
+        t: "p",
         text: "One primary practice carries each week. Do the week's work before you move on — this course rewards the man who finishes, not the man who skims. Begin at Week 1.",
       },
       {
@@ -149,6 +153,23 @@ export const HEART_RESET_SECTIONS: HeartResetSection[] = [
       },
       {
         t: "p",
+        text: "**The pocket tool — the 4-Breath Reframe.** When the spike hits, run this before you react. One breath per step:",
+      },
+      {
+        t: "list",
+        items: [
+          "**Stop** — one slow breath, feet on the floor. Nothing gets decided mid-spike.",
+          "**Notice** — name the thought, out loud if you can: *\"There's the 'I'm too much' story.\"* A named thought is a handled thought.",
+          "**Ask** — what's the actual evidence? Not the feeling — the facts, for and against.",
+          "**Practice** — say the balanced line, the one the evidence supports: *\"I'm a man in a hard moment, handling it.\"* Then act from that line, not the spike.",
+        ],
+      },
+      {
+        t: "p",
+        text: "Run it enough times and it stops being four steps. It becomes one breath and a steadier man. That is the point.",
+      },
+      {
+        t: "p",
         text: "**Breathwork — The Brake** *(live in WonderSafe™)*. The Brake is 4–7–8 breathing — the spike tool. Panic, pressure, the moment survival mode grabs the wheel: this is the breath that slows the whole system down. This week, every time you catch the spike, you run The Brake before you speak, send, or decide.",
       },
       { t: "p", text: "**This week's work:**" },
@@ -196,6 +217,22 @@ export const HEART_RESET_SECTIONS: HeartResetSection[] = [
       },
       {
         t: "p",
+        text: "**The pocket tool — the 3-Line Record.** Every night this week: two minutes, three lines in a notebook.",
+      },
+      {
+        t: "list",
+        items: [
+          "**What happened** — the facts only, one line. (\"She didn't answer for six hours.\")",
+          "**What I told myself** — the script, word for word. (\"She's done with me.\")",
+          "**What's actually true** — the balanced line the evidence supports. (\"She was at work. Silence is not a verdict.\")",
+        ],
+      },
+      {
+        t: "p",
+        text: "That's it — no essay, no analysis spiral. Three lines a night teaches your mind to separate the event from the story. After a few weeks it starts doing it in the moment, before the pen even comes out. Second nature is just a practice that moved in.",
+      },
+      {
+        t: "p",
         text: "**Breathwork — The Shift** *(live in WonderSafe™)*. The Shift is box breathing — four counts in, hold, out, hold. It is the pause, trained as a physical skill: a square of breath that holds you in the gap between what happened and what it means.",
       },
       { t: "p", text: "**This week's work:**" },
@@ -238,6 +275,10 @@ export const HEART_RESET_SECTIONS: HeartResetSection[] = [
       {
         t: "p",
         text: "**The reframe this week trains: OWNERSHIP** — the cause–effect reframe, spoken as a sentence you will say out loud this week: *\"I choose me.\"*",
+      },
+      {
+        t: "p",
+        text: "**The pocket tool — Proof, Not Promises.** Ownership is not argued into the body; it is *proven* to it. Once this week, run one small test of a belief you are retiring. If the script says *\"my no ends relationships,\"* say one clean no to something small — and watch what actually happens. Did reality match the fear? Write down what reality did. One real outcome outweighs a hundred affirmations, because the subconscious believes evidence, not slogans. Keep the tests small — small enough to win.",
       },
       {
         t: "p",
@@ -412,6 +453,10 @@ export const HEART_RESET_SECTIONS: HeartResetSection[] = [
       {
         t: "p",
         text: "A life is not found. It is **LOADed** — direction, identity, beliefs, actions, in that order, on purpose. When the order breaks, the man feels it: actions without direction are hustle; beliefs without identity are borrowed; direction without action is a dream. Keep the order and the structure holds.",
+      },
+      {
+        t: "p",
+        text: "And make every Designed Action **checkable** — five plain questions, asked of any goal before it counts: *What exactly? How will I know it happened? Can I actually do it from where I stand? Does it serve my Direction? By when?* A goal that survives those five questions is a design. One that doesn't is a wish — and wishes are what survival mode runs on.",
       },
       {
         t: "p",
