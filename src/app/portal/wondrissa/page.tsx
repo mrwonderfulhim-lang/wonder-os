@@ -10,6 +10,7 @@ import {
 import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
+import { todaysWonderLine } from "@/lib/wondrissaLines";
 import { PortalNav } from "@/components/PortalNav";
 
 interface CompanionMessage {
@@ -171,6 +172,12 @@ export default function WondrissaPage() {
         <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
           You&apos;re safe here. You&apos;re not broken — you&apos;re
           remembering.
+        </p>
+        <p className="mx-auto mt-3 max-w-md text-sm text-violet-200/90 italic">
+          <span className="mr-2 text-[11px] font-semibold tracking-[0.2em] text-violet-300/80 uppercase not-italic">
+            Today&apos;s Wonder
+          </span>
+          {todaysWonderLine()}
         </p>
         <PortalNav />
       </header>

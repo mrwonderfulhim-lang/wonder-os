@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import { PHASES, phaseName, practiceForToday } from "@/lib/portal";
+import { todaysWonderLine } from "@/lib/wondrissaLines";
 import { formatSessionWhen, type LiveSession } from "@/lib/live";
 import { PortalNav } from "@/components/PortalNav";
 
@@ -393,6 +394,14 @@ export default function PortalPage() {
               anywhere else. One gentle question at a time. You&apos;re
               not broken — you&apos;re remembering.
             </p>
+            <div className="mt-4 rounded-xl border border-violet-900/50 bg-violet-950/40 px-4 py-3">
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-violet-300/90 uppercase">
+                Today&apos;s Wonder — from Wondrissa
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-100 italic">
+                {todaysWonderLine()}
+              </p>
+            </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/portal/wondrissa"
