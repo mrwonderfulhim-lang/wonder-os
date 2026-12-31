@@ -102,6 +102,7 @@ export const HEART_RESET_SECTIONS: HeartResetSection[] = [
           "The origin story of Mr. Wonderful",
           "Inner harmony & self-worth — the foundation under everything",
           "Guided inward reflection: \"When did I forget me?\"",
+          "Course Moment: The Inner Child — the boy at the edge of the yard (the section right after this one; do it before Week 2)",
         ],
       },
       {
@@ -120,6 +121,67 @@ export const HEART_RESET_SECTIONS: HeartResetSection[] = [
           "The Anchor every morning; The Sleep Landing every night",
           "Name one place in your current life where you are performing instead of living",
         ],
+      },
+    ],
+  },
+  {
+    id: "inner-child",
+    part: "The 8 Weeks",
+    label: "Course Moment",
+    title: "The Inner Child — To the Boy I Used to Be",
+    blocks: [
+      {
+        t: "p",
+        text: "Before Week 2 counts the cost, there is someone to meet. He has been waiting since Week 1's question — *when did I forget me?* — because he is the one you forgot.",
+      },
+      {
+        t: "p",
+        text: "Picture it: night. You are on your porch, boots still on, the house dark behind you. And at the edge of the yard, at the edge of the light, a small boy is standing. Maybe seven. Scraped knee. Shirt too big for him. You know him. **You used to be him.** And before you can say anything, he speaks first: *\"Are you tired?\"*",
+      },
+      {
+        t: "p",
+        text: "You say no. He looks at you the way only he can: *\"You look tired.\"* And he is right — because he is the part of you that never learned to lie about it. You taught him to stop saying it. This course is where he gets his voice back.",
+      },
+      { t: "p", text: "**Who he is.**" },
+      {
+        t: "p",
+        text: "He is the boy who grew up too early. The one who carried adults, read rooms other kids got to just play in, and became the strong one before he was old enough to choose it. Nobody asked what it cost him. He built everything you dreamed about — the house, the family, the strong arms — and then watched you grow up, and grow away: from playing, from laughing loud, from him.",
+      },
+      {
+        t: "p",
+        text: "**He did not disappear. He got wired in.** Wonder became repetition. Repetition became emotion. Emotion became the man. Every time he swallowed the feeling and performed strength, the wire got stronger. That is **W.I.R.E.™** — Wonder → Inspiration → Repetition → Emotion + Repetition — and it runs in both directions. What got wired in by pain can be rewired on purpose. Slowly. Honestly. One rep at a time.",
+      },
+      { t: "p", text: "**The apology he is owed.**" },
+      {
+        t: "p",
+        text: "Not pity — an apology, man to boy, out loud: *I'm sorry you had to grow up so early. I'm sorry nobody asked what it cost you to be the strong one. You were a boy doing a grown man's job, with no one coming to relieve you.* He does not need you to fix him. He needs you to relieve him.",
+      },
+      { t: "p", text: "**The practice — the Relief Breath** *(a WonderSafe™ anchor)*." },
+      {
+        t: "list",
+        items: [
+          "Hand on your heart. Picture him standing in front of you.",
+          "In through the nose — slow, four counts.",
+          "Out through the mouth — longer than the in-breath, six counts — like you are telling him: your shift is over.",
+          "Three rounds. Then say it, silently or out loud: \"You were never lost. I just stopped listening.\"",
+        ],
+      },
+      {
+        t: "p",
+        text: "The body believes what the breath repeats. He taught you feelings. You teach him safety. Run the Relief Breath every day this week, alongside The Anchor — and any time the week pulls the old performance out of you, run it before you speak.",
+      },
+      { t: "p", text: "**This moment's work:**" },
+      {
+        t: "list",
+        items: [
+          "Write him the letter — one page, by hand if you can. Start with: \"To the boy I used to be…\" Say the apology. Tell him what his shift cost, and that it is over",
+          "The Relief Breath daily — three rounds, hand on heart",
+          "One act of play this week, unearned and unscheduled. He is watching for it",
+        ],
+      },
+      {
+        t: "p",
+        text: "*The guided film of this moment — \"To the Boy I Used to Be,\" in mrwonderfulhim's own voice — is being recorded for this section and will live here when it lands. The Lesson he carries is the one this whole course is built on: it wasn't that you weren't enough. You forgot you already were.*",
       },
     ],
   },
