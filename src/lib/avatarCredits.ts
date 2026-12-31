@@ -42,14 +42,14 @@ export interface AvatarCreditPack {
   credits: number;
   priceLabel: string;
   blurb: string;
-  /** Store destinations. Product-page URLs replace the store roots
-   * the moment the listings exist (same one-line wiring the watcher
-   * matcher got for earlier products). */
+  /** Store destinations. The Square listings went live Dec 31,
+   * 2026, so squareUrl points at each pack's product page. No Whop
+   * listings were created (owner's Dec 31, 2026 ruling: no new Whop
+   * listings) — whopUrl still points at the store root. */
   squareUrl: string;
   whopUrl: string;
 }
 
-const SQUARE_STORE_URL = "https://thewonderfulyou.square.site";
 const WHOP_STORE_URL = "https://whop.com/the-wonderful-you/";
 
 export const AVATAR_CREDIT_PACKS: AvatarCreditPack[] = [
@@ -59,7 +59,8 @@ export const AVATAR_CREDIT_PACKS: AvatarCreditPack[] = [
     credits: 1,
     priceLabel: "$1.99",
     blurb: "One generated portrait — your face for Wonder OS.",
-    squareUrl: SQUARE_STORE_URL,
+    squareUrl:
+      "https://thewonderfulyou.square.site/product/avatar-credit-single/BZLH3FXDWNBJZT52T7YN3UWY",
     whopUrl: WHOP_STORE_URL,
   },
   {
@@ -68,7 +69,8 @@ export const AVATAR_CREDIT_PACKS: AvatarCreditPack[] = [
     credits: 10,
     priceLabel: "$4.99",
     blurb: "Ten portraits — try the styles, keep the one that feels like you.",
-    squareUrl: SQUARE_STORE_URL,
+    squareUrl:
+      "https://thewonderfulyou.square.site/product/avatar-credits-10-pack/ZJQCTMQSOVXMWIPPXEI6ZU3K",
     whopUrl: WHOP_STORE_URL,
   },
   {
@@ -77,7 +79,8 @@ export const AVATAR_CREDIT_PACKS: AvatarCreditPack[] = [
     credits: 30,
     priceLabel: "$9.99",
     blurb: "Thirty portraits — a full season of you, in the Wonder look.",
-    squareUrl: SQUARE_STORE_URL,
+    squareUrl:
+      "https://thewonderfulyou.square.site/product/avatar-credits-30-pack/I2TST52K4CEGFHYLFP2GECV2",
     whopUrl: WHOP_STORE_URL,
   },
 ];
