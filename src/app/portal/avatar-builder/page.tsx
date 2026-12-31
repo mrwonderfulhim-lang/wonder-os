@@ -7,16 +7,25 @@ import { getSupabaseAuthClient } from "@/lib/supabaseAuth";
 import { PortalNav } from "@/components/PortalNav";
 
 /**
- * The Avatar Builder (owner's spec, Dec 13, 2026; built Dec 31, 2026).
+ * The Avatar Builder (owner's spec, Dec 13, 2026; built Dec 31, 2026;
+ * client product the same day at his ruling: "I want an avatar
+ * builder for clients so they can build their own avatar and if it
+ * costs money to build then make it an in app purchase").
  *
- * Pick a target — one of the 22 Wonder OS agents, or mrwonderfulhim
- * (personal) — shape the portrait prompt, refine it with the model,
- * and generate a real portrait. Generation happens server-side (the
- * provider key never reaches this page); the chosen image is stored
- * in the app-media bucket and applied to the target immediately, so
- * the agent's Mission Control card shows the portrait instead of the
- * emoji. Earlier generations stay in the target's history strip —
- * click one to put it back on the card.
+ * Two modes, decided server-side by GET /api/avatar-builder:
+ *
+ * - OWNER (role 'admin'): the house view — pick one of the 22 agents
+ *   or mrwonderfulhim (personal), refine, generate; the portrait
+ *   lands on the agent's Mission Control card. Unlimited.
+ * - MEMBER: "My Avatar" only. Style presets + a free prompt box,
+ *   Refine free, Generate spends ONE avatar credit (packs sell on
+ *   Square and Whop; credits land on the checkout-email account
+ *   automatically). The generated portrait becomes the member's
+ *   profile avatar everywhere in Wonder OS, and their own history
+ *   strip lets them swap back any time — applying is always free.
+ *
+ * Generation happens server-side in both modes; the provider key
+ * never reaches this page.
  */
 
 interface AvatarTarget {
@@ -41,10 +50,32 @@ interface AvatarTargetState {
   history: AvatarGeneration[];
 }
 
+interface CreditState {
+  available: boolean;
+  balance: number | null;
+  unlimited: boolean;
+}
+
+interface CreditPack {
+  key: string;
+  title: string;
+  credits: number;
+  priceLabel: string;
+  blurb: string;
+  squareUrl: string;
+  whopUrl: string;
+}
+
+interface Preset {
+  name: string;
+  prompt: string;
+}
+
 type Manifest = Record<string, AvatarTargetState>;
 type LoadState = "loading" | "ready" | "signed-out" | "setup";
 
 const ASPECTS = ["4:5", "1:1"] as const;
+const EMPTY_STATE: AvatarTargetState = { currentUrl: null, history: [] };
 
 function aspectInPrompt(prompt: string): string | null {
   const match = prompt.match(/--ar\s*(\d+:\d+)/);
@@ -59,8 +90,14 @@ function withAspect(prompt: string, aspect: string): string {
 export default function AvatarBuilderPage() {
   const [user, setUser] = useState<User | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [mode, setMode] = useState<"admin" | "member">("member");
   const [targets, setTargets] = useState<AvatarTarget[]>([]);
   const [manifest, setManifest] = useState<Manifest>({});
+  const [memberState, setMemberState] = useState<AvatarTargetState>(EMPTY_STATE);
+  const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
+  const [presets, setPresets] = useState<Preset[]>([]);
+  const [credits, setCredits] = useState<CreditState | null>(null);
+  const [packs, setPacks] = useState<CreditPack[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [prompt, setPrompt] = useState("");
   const [aspect, setAspect] = useState<string>("4:5");
@@ -77,7 +114,7 @@ export default function AvatarBuilderPage() {
     return data.session?.access_token ?? null;
   }, []);
 
-  const loadState_ = useCallback(async () => {
+  const loadBuilder = useCallback(async () => {
     const token = await authToken();
     if (!token) return;
     const response = await fetch("/api/avatar-builder", {
@@ -85,20 +122,40 @@ export default function AvatarBuilderPage() {
     });
     const data = (await response.json()) as {
       ok: boolean;
+      viewer?: { role: string; unlimited: boolean };
       targets?: AvatarTarget[];
       manifest?: Manifest;
+      member?: { state: AvatarTargetState; profileAvatarUrl: string | null };
+      presets?: Preset[];
+      credits?: CreditState;
+      packs?: CreditPack[];
       error?: string;
     };
     if (!response.ok || !data.ok) {
       throw new Error(data.error || "Could not load the Avatar Builder");
     }
-    const roster = [...(data.targets ?? [])].sort((a, b) =>
-      a.kind === b.kind ? 0 : a.kind === "personal" ? -1 : 1,
-    );
-    setTargets(roster);
-    setManifest(data.manifest ?? {});
-    if (roster.length > 0) {
-      setSelectedId((current) => current || roster[0].id);
+    const isAdmin = data.viewer?.role === "admin";
+    setMode(isAdmin ? "admin" : "member");
+    setCredits(data.credits ?? null);
+    setPacks(data.packs ?? []);
+    if (isAdmin) {
+      const roster = [...(data.targets ?? [])].sort((a, b) =>
+        a.kind === b.kind ? 0 : a.kind === "personal" ? -1 : 1,
+      );
+      setTargets(roster);
+      setManifest(data.manifest ?? {});
+      if (roster.length > 0) {
+        setSelectedId((current) => current || roster[0].id);
+      }
+    } else {
+      setMemberState(data.member?.state ?? EMPTY_STATE);
+      setProfileAvatarUrl(data.member?.profileAvatarUrl ?? null);
+      setPresets(data.presets ?? []);
+      setSelectedId("my-avatar");
+      if ((data.presets ?? []).length > 0) {
+        setPrompt((current) => current || data.presets![0].prompt);
+        setAspect(aspectInPrompt(data.presets![0].prompt) ?? "4:5");
+      }
     }
   }, [authToken]);
 
@@ -117,7 +174,7 @@ export default function AvatarBuilderPage() {
       }
       setUser(data.user);
       try {
-        await loadState_();
+        await loadBuilder();
         if (!cancelled) setLoadState("ready");
       } catch (error) {
         if (!cancelled) {
@@ -133,13 +190,14 @@ export default function AvatarBuilderPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadState_]);
+  }, [loadBuilder]);
 
   const selected = targets.find((target) => target.id === selectedId);
-  const selectedState: AvatarTargetState = manifest[selectedId] ?? {
-    currentUrl: null,
-    history: [],
-  };
+  const selectedState: AvatarTargetState =
+    mode === "member"
+      ? memberState
+      : (manifest[selectedId] ?? EMPTY_STATE);
+  const memberPreviewUrl = memberState.currentUrl ?? profileAvatarUrl;
 
   function selectTarget(target: AvatarTarget) {
     setSelectedId(target.id);
@@ -151,16 +209,23 @@ export default function AvatarBuilderPage() {
 
   // First target selected by the loader gets its default prompt too.
   useEffect(() => {
-    if (selected && prompt === "") {
+    if (mode === "admin" && selected && prompt === "") {
       setPrompt(selected.defaultPrompt);
       setAspect(aspectInPrompt(selected.defaultPrompt) ?? "4:5");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId, targets]);
+  }, [selectedId, targets, mode]);
 
   function chooseAspect(next: string) {
     setAspect(next);
     setPrompt((current) => (current.trim() ? withAspect(current, next) : current));
+  }
+
+  function choosePreset(preset: Preset) {
+    setPrompt(preset.prompt);
+    setAspect(aspectInPrompt(preset.prompt) ?? "4:5");
+    setErrorMessage(null);
+    setNotice(null);
   }
 
   async function callApi(
@@ -203,7 +268,7 @@ export default function AvatarBuilderPage() {
       if (!refined) throw new Error("Refinement returned no text");
       const effectiveAspect = aspectInPrompt(prompt) ?? aspect;
       setPrompt(withAspect(refined, effectiveAspect));
-      setNotice("Prompt refined. Generate when it reads right.");
+      setNotice("Prompt refined — refining is always free. Generate when it reads right.");
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Refinement failed",
@@ -214,26 +279,37 @@ export default function AvatarBuilderPage() {
   }
 
   async function generate() {
-    if (!selected || !prompt.trim() || generating || refining) return;
+    if (!prompt.trim() || generating || refining) return;
+    if (mode === "admin" && !selected) return;
     setGenerating(true);
     setErrorMessage(null);
     setNotice(null);
     try {
       const effectiveAspect = aspectInPrompt(prompt) ?? aspect;
       const data = await callApi("/api/avatar-builder/generate", {
-        targetId: selected.id,
+        targetId: mode === "member" ? "my-avatar" : selected!.id,
         prompt,
         aspectRatio: effectiveAspect,
       });
       const state = data.state as AvatarTargetState | undefined;
-      if (state) {
-        setManifest((current) => ({ ...current, [selected.id]: state }));
+      if (mode === "member") {
+        if (state) setMemberState(state);
+        if (typeof data.url === "string") setProfileAvatarUrl(data.url);
+        const nextCredits = data.credits as CreditState | undefined;
+        if (nextCredits) setCredits(nextCredits);
+        setNotice(
+          "Your new portrait is live — it's your profile avatar across Wonder OS now.",
+        );
+      } else {
+        if (state) {
+          setManifest((current) => ({ ...current, [selected!.id]: state }));
+        }
+        setNotice(
+          selected!.kind === "agent"
+            ? `New portrait is live on ${selected!.name}'s card.`
+            : "New portrait generated and saved as your current avatar.",
+        );
       }
-      setNotice(
-        selected.kind === "agent"
-          ? `New portrait is live on ${selected.name}'s card.`
-          : "New portrait generated and saved as your current avatar.",
-      );
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Generation failed",
@@ -244,19 +320,26 @@ export default function AvatarBuilderPage() {
   }
 
   async function apply(url: string) {
-    if (!selected || applying) return;
+    if (applying) return;
+    if (mode === "admin" && !selected) return;
     setApplying(url);
     setErrorMessage(null);
     try {
       const data = await callApi("/api/avatar-builder/apply", {
-        targetId: selected.id,
+        targetId: mode === "member" ? "my-avatar" : selected!.id,
         url,
       });
       const state = data.state as AvatarTargetState | undefined;
-      if (state) {
-        setManifest((current) => ({ ...current, [selected.id]: state }));
+      if (mode === "member") {
+        if (state) setMemberState(state);
+        setProfileAvatarUrl(url);
+        setNotice("That portrait is your profile avatar now.");
+      } else {
+        if (state) {
+          setManifest((current) => ({ ...current, [selected!.id]: state }));
+        }
+        setNotice("That portrait is on the card now.");
       }
-      setNotice("That portrait is on the card now.");
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Could not apply that image",
@@ -297,6 +380,18 @@ export default function AvatarBuilderPage() {
     );
   }
 
+  const memberBlocked =
+    mode === "member" &&
+    credits !== null &&
+    !credits.unlimited &&
+    (!credits.available || (credits.balance ?? 0) < 1);
+  const outOfCredits =
+    mode === "member" &&
+    credits !== null &&
+    credits.available &&
+    !credits.unlimited &&
+    (credits.balance ?? 0) < 1;
+
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-10 sm:px-6">
       <header className="text-center">
@@ -307,80 +402,179 @@ export default function AvatarBuilderPage() {
           Avatar Builder
         </h1>
         <p className="mx-auto mt-2 max-w-lg text-sm text-zinc-400">
-          Give every agent a face. Pick a target, shape the prompt, refine
-          it, generate — the portrait lands on the agent&apos;s card the
-          moment it&apos;s made.
+          {mode === "admin"
+            ? "Give every agent a face. Pick a target, shape the prompt, refine it, generate — the portrait lands on the agent's card the moment it's made. House portraits are unlimited on your account."
+            : "Build your own avatar. Shape the prompt, refine it free, and generate a portrait that becomes your face across Wonder OS. One credit per generated portrait — refining never costs a thing."}
         </p>
       </header>
 
       <PortalNav />
 
-      {/* Target picker */}
-      <section className="mt-10">
-        <h2 className="text-sm font-semibold tracking-wide text-zinc-300 uppercase">
-          1. Choose who this portrait is for
-        </h2>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {targets.map((target) => {
-            const state = manifest[target.id];
-            const isSelected = target.id === selectedId;
-            return (
-              <button
-                key={target.id}
-                onClick={() => selectTarget(target)}
-                className={
-                  isSelected
-                    ? "flex items-center gap-3 rounded-xl border border-amber-500/60 bg-amber-500/10 p-3 text-left"
-                    : "flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-left transition hover:border-zinc-600"
-                }
-              >
-                {state?.currentUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={state.currentUrl}
-                    alt={target.name}
-                    className="h-10 w-10 shrink-0 rounded-full object-cover"
-                    style={{ border: `2px solid ${target.color}` }}
-                  />
-                ) : (
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg"
-                    style={{
-                      border: `2px solid ${target.color}`,
-                      backgroundColor: "#18181b",
-                    }}
-                  >
-                    {target.emoji}
+      {mode === "member" && (
+        <>
+          {/* Balance */}
+          <section className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+            {credits === null ? (
+              <p className="text-sm text-zinc-400">Loading your credits…</p>
+            ) : credits.unlimited ? (
+              <p className="text-sm text-zinc-200">
+                Your account is <span className="font-semibold text-amber-300">unlimited</span> —
+                generations don&apos;t use credits.
+              </p>
+            ) : credits.available ? (
+              <p className="text-sm text-zinc-200">
+                Avatar credits:{" "}
+                <span className="text-base font-semibold text-amber-300">
+                  {credits.balance ?? 0}
+                </span>{" "}
+                — one credit generates one portrait. Refining is free.
+              </p>
+            ) : (
+              <p className="text-sm text-zinc-400">
+                Avatar credits are still being switched on — generation
+                opens the moment the credits ledger goes live. Nothing
+                can be charged until then.
+              </p>
+            )}
+          </section>
+
+          {/* Buy credits */}
+          <section className="mt-4">
+            <h2 className="text-sm font-semibold tracking-wide text-zinc-300 uppercase">
+              Get avatar credits
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              Credits land on the Wonder OS account for your checkout
+              email automatically after purchase — buy with the same
+              email you sign in with.
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {packs.map((pack) => (
+                <div
+                  key={pack.key}
+                  className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"
+                >
+                  <p className="text-sm font-semibold text-zinc-100">
+                    {pack.title}
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold text-amber-300">
+                    {pack.priceLabel}
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-400">{pack.blurb}</p>
+                  <div className="mt-3 flex gap-2">
+                    <a
+                      href={pack.squareUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex-1 rounded-lg bg-amber-500 py-2 text-center text-xs font-bold tracking-wider text-black uppercase transition hover:bg-amber-400"
+                    >
+                      Square
+                    </a>
+                    <a
+                      href={pack.whopUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex-1 rounded-lg border border-zinc-600 bg-zinc-800 py-2 text-center text-xs font-bold tracking-wider text-white uppercase transition hover:bg-zinc-700"
+                    >
+                      Whop
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {mode === "admin" && (
+        <section className="mt-10">
+          <h2 className="text-sm font-semibold tracking-wide text-zinc-300 uppercase">
+            1. Choose who this portrait is for
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {targets.map((target) => {
+              const state = manifest[target.id];
+              const isSelected = target.id === selectedId;
+              return (
+                <button
+                  key={target.id}
+                  onClick={() => selectTarget(target)}
+                  className={
+                    isSelected
+                      ? "flex items-center gap-3 rounded-xl border border-amber-500/60 bg-amber-500/10 p-3 text-left"
+                      : "flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-left transition hover:border-zinc-600"
+                  }
+                >
+                  {state?.currentUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={state.currentUrl}
+                      alt={target.name}
+                      className="h-10 w-10 shrink-0 rounded-full object-cover"
+                      style={{ border: `2px solid ${target.color}` }}
+                    />
+                  ) : (
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg"
+                      style={{
+                        border: `2px solid ${target.color}`,
+                        backgroundColor: "#18181b",
+                      }}
+                    >
+                      {target.emoji}
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-zinc-100">
+                      {target.name}
+                      {target.kind === "personal" && (
+                        <span className="text-zinc-400"> (personal)</span>
+                      )}
+                    </span>
+                    <span className="block truncate text-[11px] text-zinc-500">
+                      {target.role}
+                    </span>
                   </span>
-                )}
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-zinc-100">
-                    {target.name}
-                    {target.kind === "personal" && (
-                      <span className="text-zinc-400"> (personal)</span>
-                    )}
-                  </span>
-                  <span className="block truncate text-[11px] text-zinc-500">
-                    {target.role}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Prompt + actions */}
         <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
           <h2 className="text-sm font-semibold tracking-wide text-zinc-300 uppercase">
-            2. Define the avatar
+            {mode === "admin" ? "2. Define the avatar" : "1. Define your avatar"}
           </h2>
+
+          {mode === "member" && presets.length > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-medium text-zinc-400">
+                Start from a style — then make it yours
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.name}
+                    onClick={() => choosePreset(preset)}
+                    className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300 transition hover:border-amber-500/60 hover:text-amber-200"
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <label
             htmlFor="avatar-prompt"
             className="mt-4 block text-xs font-medium text-zinc-400"
           >
-            Image prompt{selected ? ` — for ${selected.name}` : ""}
+            Image prompt
+            {mode === "admin" && selected ? ` — for ${selected.name}` : ""}
+            {mode === "member" ? " — describe yourself and the look" : ""}
           </label>
           <textarea
             id="avatar-prompt"
@@ -417,17 +611,34 @@ export default function AvatarBuilderPage() {
               disabled={refining || generating || !prompt.trim()}
               className="flex-1 rounded-lg border border-zinc-600 bg-zinc-800 py-3 text-sm font-bold tracking-wider text-white uppercase transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {refining ? "Refining…" : "Refine Prompt ✨"}
+              {refining ? "Refining…" : "Refine Prompt ✨ (free)"}
             </button>
             <button
               onClick={generate}
-              disabled={generating || refining || !prompt.trim() || !selected}
+              disabled={
+                generating ||
+                refining ||
+                !prompt.trim() ||
+                (mode === "admin" && !selected) ||
+                memberBlocked
+              }
               className="flex-1 rounded-lg bg-amber-500 py-3 text-sm font-bold tracking-wider text-black uppercase transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {generating ? "Generating…" : "Generate Avatar"}
+              {generating
+                ? "Generating…"
+                : mode === "member" && credits && !credits.unlimited
+                  ? "Generate Avatar — 1 credit"
+                  : "Generate Avatar"}
             </button>
           </div>
 
+          {outOfCredits && (
+            <p className="mt-3 text-sm text-amber-300">
+              You&apos;re out of avatar credits — grab a pack above and
+              they&apos;ll land on this account automatically after
+              checkout.
+            </p>
+          )}
           {errorMessage && (
             <p className="mt-3 text-sm text-red-400">{errorMessage}</p>
           )}
@@ -435,8 +646,9 @@ export default function AvatarBuilderPage() {
           {user && (
             <p className="mt-4 text-[11px] text-zinc-600">
               Generation runs on the server — one portrait per generate.
-              Portraits are stored with the app&apos;s media and applied to
-              the target right away.
+              {mode === "member"
+                ? " A credit is spent only when a portrait is actually made: if generation fails, nothing is charged. Applying an earlier portrait is always free."
+                : " Portraits are stored with the app's media and applied to the target right away."}
             </p>
           )}
         </section>
@@ -444,10 +656,28 @@ export default function AvatarBuilderPage() {
         {/* Preview + history */}
         <section className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
           <h2 className="text-sm font-semibold tracking-wide text-zinc-300 uppercase">
-            3. The portrait
+            {mode === "admin" ? "3. The portrait" : "2. Your portrait"}
           </h2>
           <div className="mt-4 flex items-center justify-center overflow-hidden rounded-lg bg-black">
-            {selectedState.currentUrl ? (
+            {mode === "member" ? (
+              memberPreviewUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={memberPreviewUrl}
+                  alt="Your current avatar"
+                  className="max-h-96 w-full object-contain"
+                />
+              ) : (
+                <div className="flex h-64 w-full flex-col items-center justify-center gap-2 text-zinc-600">
+                  <span className="text-4xl">✨</span>
+                  <span className="text-xs">
+                    {generating
+                      ? "Generating…"
+                      : "No portrait yet — generate the first one."}
+                  </span>
+                </div>
+              )
+            ) : selectedState.currentUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={selectedState.currentUrl}
@@ -466,19 +696,29 @@ export default function AvatarBuilderPage() {
             )}
           </div>
           <p className="mt-2 text-center text-xs text-zinc-500">
-            {selectedState.currentUrl
-              ? `Current avatar for ${selected?.name ?? "this target"}`
-              : "The generated portrait will appear here."}
+            {mode === "member"
+              ? memberPreviewUrl
+                ? "Your current avatar — this is the face Wonder OS shows for you."
+                : "The generated portrait will appear here and become your profile avatar."
+              : selectedState.currentUrl
+                ? `Current avatar for ${selected?.name ?? "this target"}`
+                : "The generated portrait will appear here."}
           </p>
 
           {selectedState.history.length > 0 && (
             <>
               <h3 className="mt-6 text-xs font-semibold tracking-wide text-zinc-400 uppercase">
-                History — click a portrait to put it on the card
+                {mode === "member"
+                  ? "Your history — click a portrait to wear it again (free)"
+                  : "History — click a portrait to put it on the card"}
               </h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {selectedState.history.map((entry) => {
-                  const isCurrent = entry.url === selectedState.currentUrl;
+                  const isCurrent =
+                    entry.url ===
+                    (mode === "member"
+                      ? memberPreviewUrl
+                      : selectedState.currentUrl);
                   return (
                     <button
                       key={entry.url}

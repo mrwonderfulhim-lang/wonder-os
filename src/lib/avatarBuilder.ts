@@ -642,3 +642,159 @@ export async function applyAvatarFromHistory(
   await saveAvatarManifest(admin, manifest);
   return state;
 }
+
+/* ------------------------------------------------------- My Avatar mode
+ *
+ * The client side of the builder (owner's ruling, Dec 31, 2026): a
+ * signed-in member generates THEIR OWN portrait, which becomes their
+ * profile avatar everywhere the app shows it (profiles.avatar_url —
+ * the directory, the community, the greeter all read that one field).
+ *
+ * Member generations live apart from the house targets: images under
+ * avatars/members/<user-id>/ and manifest state under the key
+ * `member-<user-id>`, so a member's history is only ever their own.
+ * Credit spending for these generations lives in avatarCredits.ts;
+ * this section is storage + profile application only.
+ */
+
+export const MEMBER_AVATAR_TARGET_ID = "my-avatar";
+
+export function memberManifestKey(userId: string): string {
+  return `member-${userId}`;
+}
+
+export async function loadMemberAvatarState(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<AvatarTargetState> {
+  const manifest = await loadAvatarManifest(admin);
+  return (
+    manifest[memberManifestKey(userId)] ?? { currentUrl: null, history: [] }
+  );
+}
+
+/**
+ * Make an image the member's profile avatar (profiles.avatar_url).
+ * If the member has no profiles row yet (an account that predates
+ * the signup trigger), one is created as a client — an existing row's
+ * role is never touched.
+ */
+export async function setProfileAvatar(
+  admin: SupabaseClient,
+  userId: string,
+  url: string,
+): Promise<void> {
+  const { data, error } = await admin
+    .from("profiles")
+    .update({ avatar_url: url })
+    .eq("id", userId)
+    .select("id");
+  if (error) {
+    throw new Error(`Failed to set profile avatar: ${error.message}`);
+  }
+  if (!data || data.length === 0) {
+    const { error: insertError } = await admin
+      .from("profiles")
+      .insert({ id: userId, role: "client", avatar_url: url });
+    if (insertError) {
+      throw new Error(
+        `Failed to set profile avatar: ${insertError.message}`,
+      );
+    }
+  }
+}
+
+/** The member's current profile avatar URL, if any. */
+export async function loadProfileAvatarUrl(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<string | null> {
+  try {
+    const { data, error } = await admin
+      .from("profiles")
+      .select("avatar_url")
+      .eq("id", userId)
+      .maybeSingle();
+    if (error || !data) return null;
+    const url = (data as { avatar_url?: unknown }).avatar_url;
+    return typeof url === "string" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Upload one generated portrait for a member, record it in their own
+ * history, and apply it — as their builder current AND their profile
+ * avatar. Returns the public URL and their new state.
+ */
+export async function recordMemberAvatarGeneration(
+  admin: SupabaseClient,
+  userId: string,
+  image: GeneratedImage,
+  prompt: string,
+  aspectRatio: string,
+): Promise<{ url: string; state: AvatarTargetState }> {
+  const extension = image.contentType.includes("jpeg")
+    ? "jpg"
+    : image.contentType.includes("webp")
+      ? "webp"
+      : "png";
+  const path = `avatars/members/${userId}/${Date.now()}.${extension}`;
+  const { error: uploadError } = await admin.storage
+    .from(AVATAR_BUCKET)
+    .upload(path, image.bytes, {
+      contentType: image.contentType,
+      upsert: false,
+    });
+  if (uploadError) {
+    throw new Error(`Failed to store avatar image: ${uploadError.message}`);
+  }
+  const { data: publicData } = admin.storage
+    .from(AVATAR_BUCKET)
+    .getPublicUrl(path);
+  const url = publicData.publicUrl;
+
+  const manifest = await loadAvatarManifest(admin);
+  const key = memberManifestKey(userId);
+  const state: AvatarTargetState = manifest[key] ?? {
+    currentUrl: null,
+    history: [],
+  };
+  const entry: AvatarGeneration = {
+    url,
+    prompt,
+    aspectRatio,
+    createdAt: new Date().toISOString(),
+  };
+  state.history = [entry, ...state.history].slice(0, AVATAR_HISTORY_LIMIT);
+  state.currentUrl = url;
+  manifest[key] = state;
+  await saveAvatarManifest(admin, manifest);
+  await setProfileAvatar(admin, userId, url);
+  return { url, state };
+}
+
+/** Put one of the member's own earlier generations back on their
+ * profile. The URL must exist in THEIR history — nobody can apply
+ * another member's (or an agent's) image as their avatar. */
+export async function applyMemberAvatarFromHistory(
+  admin: SupabaseClient,
+  userId: string,
+  url: string,
+): Promise<AvatarTargetState> {
+  const manifest = await loadAvatarManifest(admin);
+  const key = memberManifestKey(userId);
+  const state: AvatarTargetState = manifest[key] ?? {
+    currentUrl: null,
+    history: [],
+  };
+  if (!state.history.some((entry) => entry.url === url)) {
+    throw new Error("That image is not in your avatar history");
+  }
+  state.currentUrl = url;
+  manifest[key] = state;
+  await saveAvatarManifest(admin, manifest);
+  await setProfileAvatar(admin, userId, url);
+  return state;
+}

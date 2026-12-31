@@ -568,6 +568,47 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     price_label: "$19.99/mo",
     cover_url: UNBOTHERED_COVER_URL,
   },
+  {
+    product_key: "avatar-credit-single",
+    title: "Avatar Credit — Single",
+    description:
+      "One credit for the Wonder OS Avatar Builder: generate one AI " +
+      "portrait and make it your profile avatar across Wonder OS. " +
+      "Refining your prompt is always free — a credit is spent only " +
+      "when a portrait is generated.",
+    content_ref: "/portal/avatar-builder",
+    sort_order: 57,
+    author: "mrwonderfulhim™",
+    collection: "Avatar Builder",
+    price_label: "$1.99",
+  },
+  {
+    product_key: "avatar-credit-10",
+    title: "Avatar Credits — 10 Pack",
+    description:
+      "Ten credits for the Wonder OS Avatar Builder: ten generated " +
+      "portraits of you, in the Wonder look — try the styles, keep " +
+      "the one that feels like you, swap any time. One credit per " +
+      "generated portrait; refining is free.",
+    content_ref: "/portal/avatar-builder",
+    sort_order: 58,
+    author: "mrwonderfulhim™",
+    collection: "Avatar Builder",
+    price_label: "$4.99",
+  },
+  {
+    product_key: "avatar-credit-30",
+    title: "Avatar Credits — 30 Pack",
+    description:
+      "Thirty credits for the Wonder OS Avatar Builder: a full season " +
+      "of portraits — every style, every mood, one unmistakably you. " +
+      "One credit per generated portrait; refining is free.",
+    content_ref: "/portal/avatar-builder",
+    sort_order: 59,
+    author: "mrwonderfulhim™",
+    collection: "Avatar Builder",
+    price_label: "$9.99",
+  },
 ];
 
 /**
