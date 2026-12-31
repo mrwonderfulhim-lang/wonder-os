@@ -21,6 +21,10 @@ export interface Agent {
   name: string;
   role: string;
   emoji: string;
+  /** Portrait from the Avatar Builder (app-media avatars/ manifest, or
+   *  the agents.avatar_url column once migration 202602080024 lands).
+   *  When set, the card shows the portrait instead of the emoji. */
+  avatarUrl?: string;
   color: string;
   tier: AgentTier;
   status: AgentStatus;

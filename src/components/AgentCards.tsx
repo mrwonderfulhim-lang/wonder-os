@@ -48,7 +48,17 @@ export function AgentCards({ agents }: { agents: Agent[] }) {
             {/* Top row: emoji + name + status */}
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-lg">{agent.emoji}</span>
+                {agent.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={agent.avatarUrl}
+                    alt={`${agent.name} portrait`}
+                    className="h-9 w-9 shrink-0 rounded-full object-cover"
+                    style={{ border: `2px solid ${agentColor}` }}
+                  />
+                ) : (
+                  <span className="text-lg">{agent.emoji}</span>
+                )}
                 <div>
                   <div className="text-sm font-medium text-[#e5e5e5]">{agent.name}</div>
                   <div className="text-[10px] font-mono text-[#525252] uppercase tracking-wide">

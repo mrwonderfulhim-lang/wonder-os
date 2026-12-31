@@ -70,6 +70,7 @@ export function mapAgent(row: Row): Agent {
     name: str(row, "name"),
     role: str(row, "role"),
     emoji: str(row, "emoji", "🤖"),
+    avatarUrl: optStr(row, "avatar_url"),
     color: str(row, "color", "#10b981"),
     tier: str(row, "tier", "core") as Agent["tier"],
     status: str(row, "status", "idle") as Agent["status"],
@@ -261,6 +262,65 @@ export function useLiveTable<T>(
 
 export function useAgents(): Agent[] | undefined {
   return useLiveTable("agents", { orderBy: "created_at", map: mapAgent });
+}
+
+/** Slug the Avatar Builder uses for a target (mirrors avatarBuilder.ts). */
+export function avatarTargetIdForName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * The Avatar Builder's public manifest (app-media/avatars/manifest.json):
+ * target id -> current portrait URL. The dashboard merges this over the
+ * agents table so a freshly generated portrait lands on the agent's card
+ * without waiting for the agents.avatar_url column (migration
+ * 202602080024). Fails silently to {} — cards fall back to emoji.
+ */
+export function useAvatarManifest(): Record<string, string> {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      const { data } = supabase.storage
+        .from("app-media")
+        .getPublicUrl("avatars/manifest.json");
+      if (!data?.publicUrl) return;
+      try {
+        const response = await fetch(`${data.publicUrl}?t=${Date.now()}`, {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const parsed = (await response.json()) as Record<
+          string,
+          { currentUrl?: unknown }
+        >;
+        if (cancelled || !parsed || typeof parsed !== "object") return;
+        const next: Record<string, string> = {};
+        for (const [key, value] of Object.entries(parsed)) {
+          if (typeof value?.currentUrl === "string" && value.currentUrl) {
+            next[key] = value.currentUrl;
+          }
+        }
+        if (!cancelled) setUrls(next);
+      } catch {
+        // Manifest missing (no avatars yet) or unreadable — emoji stays.
+      }
+    }
+    void load();
+    const poll = setInterval(() => void load(), 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(poll);
+    };
+  }, []);
+
+  return urls;
 }
 
 export function useTasks(): Task[] | undefined {

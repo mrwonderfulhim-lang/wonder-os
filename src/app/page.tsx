@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import {
+  avatarTargetIdForName,
   useActivities,
   useAgents,
+  useAvatarManifest,
   useMetrics,
   useTasks,
 } from "@/lib/dashboardData";
@@ -48,6 +51,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<TabType>("dashboard");
   
   const agents = useAgents();
+  const avatarUrls = useAvatarManifest();
   const tasks = useTasks();
   const activities = useActivities();
   const metrics = useMetrics();
@@ -93,7 +97,26 @@ export default function Dashboard() {
           <div className="flex-1 overflow-auto">
             {/* Agent Status Cards */}
             <div className="px-4 py-3">
-              <AgentCards agents={agents} />
+              <div className="mb-2 flex items-center justify-between px-1">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#525252]">
+                  Agents
+                </span>
+                <Link
+                  href="/portal/avatar-builder"
+                  className="font-mono text-[10px] uppercase tracking-widest text-emerald-500/80 transition-colors hover:text-emerald-400"
+                >
+                  Avatar Builder →
+                </Link>
+              </div>
+              <AgentCards
+                agents={agents.map((agent) => {
+                  const url =
+                    avatarUrls[avatarTargetIdForName(agent.name)];
+                  return url && !agent.avatarUrl
+                    ? { ...agent, avatarUrl: url }
+                    : agent;
+                })}
+              />
             </div>
 
             {/* Main Content: Activity Feed + Task Board */}
