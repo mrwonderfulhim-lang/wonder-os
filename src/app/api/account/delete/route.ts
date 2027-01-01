@@ -98,6 +98,58 @@ export async function POST(request: Request) {
     //    member's own avatar files cannot be removed.
     await removeAvatarFiles(admin, uid);
 
+    // 1b) Wonder Studio media (app-media/studio/<uid>/...) — best
+    //     effort and tolerant: the Studio is newer than this route,
+    //     and a missing prefix must never block an account deletion.
+    try {
+      const media = admin.storage.from("app-media");
+      const walk = async (prefix: string, depth: number): Promise<void> => {
+        if (depth > 4) return;
+        const { data } = await media.list(prefix, { limit: 200 });
+        const files: string[] = [];
+        for (const entry of data ?? []) {
+          const path = `${prefix}/${entry.name}`;
+          if ((entry.metadata as { size?: number } | null)?.size != null) {
+            files.push(path);
+          } else {
+            await walk(path, depth + 1);
+          }
+        }
+        if (files.length > 0) await media.remove(files);
+      };
+      await walk(`studio/${uid}`, 0);
+    } catch {
+      // Studio storage cleanup never blocks account deletion.
+    }
+
+    // 1c) Wonder Studio rows (children before parents). Tolerant of
+    //     the tables not existing yet — deletion must work before
+    //     and after the Studio migration lands.
+    const studioSteps: Array<() => PromiseLike<{ error: { message: string } | null }>> = [
+      () => admin.from("studio_lines").delete().eq("user_id", uid),
+      () => admin.from("studio_scenes").delete().eq("user_id", uid),
+      () => admin.from("studio_characters").delete().eq("user_id", uid),
+      () => admin.from("studio_projects").delete().eq("user_id", uid),
+    ];
+    for (const run of studioSteps) {
+      const { error } = await run();
+      if (
+        error &&
+        !/does not exist|schema cache|relation .* does not exist/i.test(
+          error.message,
+        )
+      ) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Deletion stopped while removing your Studio projects; your account was not deleted. Please try again or email us instead.",
+          },
+          { status: 500 },
+        );
+      }
+    }
+
     // 2) The member's rows, children before parents. Every filter is
     //    scoped to the verified uid — no other member's data is touched.
     const steps: Array<{ label: string; run: () => PromiseLike<{ error: { message: string } | null }> }> = [
