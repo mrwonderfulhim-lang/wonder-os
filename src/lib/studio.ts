@@ -97,14 +97,19 @@ export async function resolveStudioAccess(
   return { role, hasRetention, allowed: hasRetention || role === "admin" };
 }
 
-/** True once migration 202602080030 has been applied. */
+/** True once migration 202602080030 has been applied. NOTE: a plain
+ * limited select, never a head count — PostgREST answers HEAD
+ * count requests with 204 and no error even for a missing table
+ * (verified live Jan 1, 2027), which would report the Studio live
+ * before its tables exist. */
 export async function studioAvailable(
   admin: SupabaseClient,
 ): Promise<boolean> {
   try {
     const { error } = await admin
       .from("studio_projects")
-      .select("id", { count: "exact", head: true });
+      .select("id")
+      .limit(1);
     return !error;
   } catch {
     return false;
