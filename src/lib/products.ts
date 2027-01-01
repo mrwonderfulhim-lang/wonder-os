@@ -48,6 +48,10 @@ export const PRODUCT_CONTENT_LINKS: Record<string, ContentLink[]> = {
   "book-better-sex": [
     { label: "Better Sex Through Better Communication", driveFileId: "1waC895O5cks3hYyR6qIeoJA_GcEz6EjO" },
   ],
+  "book-the-seer-who-stopped-building": [
+    { label: "The Seer Who Stopped Building — PDF", driveFileId: "1kcalqZyh8PpJnDd84VXMAoI7GHkcuZ9a" },
+    { label: "The Seer Who Stopped Building — EPUB", driveFileId: "1Ayn2CqrWrAIID-HIrYB8cZnkRkDOwgjM" },
+  ],
   "comic-diamante-01": [
     { label: "DIAMANTE #1 — RENT DUE", driveFileId: "19kG53GkG0jYirZlNLDi8pfyX0Wv2DKKi" },
   ],
@@ -543,6 +547,60 @@ export const DIAMANTE_COVER_URLS: Record<string, string> = {
     "https://drive.google.com/thumbnail?id=1r9Zz9VtFfPs_GgMtAQKJcGx7Dh25N-IW&sz=w1000",
 };
 
+/* -------------------------------------- The Seer Who Stopped Building
+ *
+ * The Seer Who Stopped Building — a fantasy tale by mrwonderfulhim™.
+ * In the kingdom of Embergate, every soul is born with a fire in the
+ * belly, and a man's worth is measured by how brightly he builds.
+ * Zahír was born with no fire at all — what he has instead is the
+ * sight: he sees the crack in every wall and the truth under every
+ * polished surface, and he carries every mood in a room home with
+ * him. Ten chapters, ~20,000 words (81pp): the fireless seer,
+ * Wandarous — whose fire was the wonder of the age — and the
+ * Dimming, the suspense coming for the fires of the kingdom. Priced
+ * $19.99 on Dec 26, 2026 — the author's call ("same as EMZ Domain").
+ *
+ * A PAID book: entitlement-gated like the other books (a member
+ * needs a `book-the-seer-who-stopped-building` entitlement row,
+ * granted by a Square purchase through the webhook/watcher or by
+ * hand) and NOT in ALWAYS_AVAILABLE_PRODUCT_KEYS. The Square
+ * listing is LIVE (item WC77MGYH3WIJ3BHLVKSFJCMJ, $19.99) and the
+ * order watcher already grants this key on purchase. Entitled
+ * members read the book in the app library via the Drive preview
+ * reader and the PDF + EPUB links in PRODUCT_CONTENT_LINKS — the
+ * Zahír edition, swapped into both delivery files Dec 29, 2026.
+ *
+ * WHY THIS SECTION EXISTS: the book was listed on Square (and
+ * Whop) on Dec 26, 2026 but was never added to the app — no
+ * built-in row here and no store_products row — so it could not be
+ * bought into a library or read in Wonder OS at all (reported by
+ * the author Jan 1, 2027: "I want the book available to buy and
+ * read"). The same gap DIAMANTE had the same morning.
+ *
+ * The catalog row is seeded by
+ * supabase/migrations/202602080029_seer.sql (square_item_id set to
+ * the live Square item, so webhook grants resolve from day one),
+ * and — same pattern as EMZ Domain and the other books — the app
+ * also ships the row as a built-in so the book appears in the
+ * library even before that migration is applied. The database row
+ * wins on a key collision; display fields (author, collection,
+ * price, cover) stay code-side.
+ *
+ * The cover is the author's commissioned art, unaltered, served
+ * from the Drive delivery folder like the other books' covers
+ * (uploaded Jan 1, 2027, byte-for-byte from
+ * the-seer-who-stopped-building-cover.png — MD5 verified against
+ * the local original; folder shared anyone-with-link).
+ */
+
+export const SEER_PRODUCT_KEY = "book-the-seer-who-stopped-building";
+
+export const SEER_COVER_DRIVE_FILE_ID =
+  "1iGVtxFYdSGa87cpUvSuuqgNNZO9Bih9n";
+
+export const SEER_COVER_URL =
+  `https://drive.google.com/thumbnail?id=${SEER_COVER_DRIVE_FILE_ID}&sz=w1000`;
+
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
   {
@@ -972,6 +1030,27 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     collection: "DIAMANTE",
     price_label: "$4.99",
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-catalog"],
+  },
+  {
+    product_key: SEER_PRODUCT_KEY,
+    title: "The Seer Who Stopped Building",
+    description:
+      "A fantasy tale. In Embergate, every soul is born with a " +
+      "fire in the belly, and a man's worth is measured by how " +
+      "brightly he builds. Zahír was born with no fire at all — " +
+      "what he has instead is the sight: the crack in every wall, " +
+      "the truth under every polished surface, and the loneliness " +
+      "of seeing what no one thanked him for seeing. Ten chapters " +
+      "of the fireless seer, Wandarous — whose fire was the wonder " +
+      "of the age — and the Dimming coming for the fires of the " +
+      "kingdom. Digital PDF + EPUB, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1kcalqZyh8PpJnDd84VXMAoI7GHkcuZ9a/view",
+    sort_order: 94,
+    author: "mrwonderfulhim™",
+    collection: "The Wonder™ Literary Collection",
+    price_label: "$19.99",
+    cover_url: SEER_COVER_URL,
   },
 ];
 
