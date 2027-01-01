@@ -9,6 +9,7 @@ import {
   DRAMAS_AUTHOR,
   DRAMAS_CREDENTIALS_LINE,
   EMZ_SERIES,
+  SEER_SERIES,
 } from "@/lib/dramas";
 import { PortalNav } from "@/components/PortalNav";
 
@@ -163,21 +164,48 @@ export default function DramasPage() {
             </div>
           </section>
 
-          <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
-            <p className="text-xs font-semibold tracking-[0.25em] text-zinc-400 uppercase">
-              Coming soon
+          <section className="mt-12">
+            <p className="text-xs font-semibold tracking-[0.25em] text-amber-400/90 uppercase">
+              Now playing
             </p>
-            <h2 className="mt-2 text-xl font-medium text-zinc-100">
-              The Seer Who Stopped Building
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50">
+              {SEER_SERIES.title}
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
-              A seer who could read everyone — until the fires of
-              Embergate began to go out. The next drama from
-              mrwonderfulhim™ is in the works; Retention Tier members
-              will watch it here first.
+              {SEER_SERIES.tagline}
             </p>
+
+            <div className="mt-6 space-y-6">
+              {SEER_SERIES.episodes.map((episode) => (
+                <article
+                  key={episode.number}
+                  className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60"
+                >
+                  <video
+                    controls
+                    preload="metadata"
+                    playsInline
+                    poster={episode.posterUrl}
+                    src={episode.videoUrl}
+                    className="aspect-[9/16] max-h-[70vh] w-full bg-black object-contain"
+                  />
+                  <div className="p-5">
+                    <p className="text-xs font-semibold tracking-[0.2em] text-amber-400/90 uppercase">
+                      {episode.label}
+                    </p>
+                    <h3 className="mt-1.5 text-lg font-medium text-zinc-100">
+                      {episode.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">
+                      {episode.logline}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
             <p className="mt-4 inline-block rounded-full border border-zinc-700 px-3 py-1 text-xs font-medium text-zinc-300">
-              Coming Soon
+              Episode 1 is in production — new episodes land here first
             </p>
           </section>
 
