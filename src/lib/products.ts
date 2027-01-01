@@ -48,6 +48,64 @@ export const PRODUCT_CONTENT_LINKS: Record<string, ContentLink[]> = {
   "book-better-sex": [
     { label: "Better Sex Through Better Communication", driveFileId: "1waC895O5cks3hYyR6qIeoJA_GcEz6EjO" },
   ],
+  "comic-diamante-01": [
+    { label: "DIAMANTE #1 — RENT DUE", driveFileId: "19kG53GkG0jYirZlNLDi8pfyX0Wv2DKKi" },
+  ],
+  "comic-diamante-02": [
+    { label: "DIAMANTE #2 — THE COLD GETS A VISITOR", driveFileId: "1atUQvH-l4cAMWO39WoTrs1ajt4sVo_q1" },
+  ],
+  "comic-diamante-03": [
+    { label: "DIAMANTE #3 — A GUEST IN THE HOUSE", driveFileId: "1siN1PUPN8fNqOYQZUcrrWjcY-IZCNZ5n" },
+  ],
+  "comic-diamante-04": [
+    { label: "DIAMANTE #4 — TWO QUEENS", driveFileId: "1V8eotNWT3KASq2XlPvj0dCabFih7N5aR" },
+  ],
+  "comic-diamante-05": [
+    { label: "DIAMANTE #5 — THE FROST MOON", driveFileId: "1DyNshPeMNKxL13zd0VmSZw1uGg3dVw8b" },
+  ],
+  "comic-diamante-06": [
+    { label: "DIAMANTE #6 — THE PHOTO", driveFileId: "1RTM_SSF1CA7Mg3ZozNaZX4DU6KeVTrBr" },
+  ],
+  "comic-diamante-07": [
+    { label: "DIAMANTE #7 — THE WINNING SIDE", driveFileId: "1VlROaSZAijgtFbJVBvtZvG0FToERqKo9" },
+  ],
+  "comic-diamante-08": [
+    { label: "DIAMANTE #8 — NINE SHADOWS", driveFileId: "1VGNBZokD_7xM1evbJJBegj5RY4m1noBR" },
+  ],
+  "comic-diamante-09": [
+    { label: "DIAMANTE #9 — THE SMELL OF FREEDOM", driveFileId: "1NrYREVdQj5KH-vJdjt3eqfQH6pNdxewC" },
+  ],
+  "comic-diamante-10": [
+    { label: "DIAMANTE #10 — THE CUP", driveFileId: "1WJPdsoWZW8sKChoIcJVLsS2QqcJfZ5C8" },
+  ],
+  "comic-diamante-11": [
+    { label: "DIAMANTE #11 — THE PARK AT WAR", driveFileId: "1zBzTDQZgATQ4z9i6I06haUXg3FWsBMBZ" },
+  ],
+  "comic-diamante-12": [
+    { label: "DIAMANTE #12 — WHO OWNS THE PARK", driveFileId: "1Coq5heCTHaoMgWUOmc3rwT44Fyug2MdV" },
+  ],
+  "comic-diamante-catalog": [
+    { label: "DIAMANTE — THE COMPLETE CATALOG", driveFileId: "1wmIyaxLVKz9VQv-LwEaMCB0_jKxaQxil" },
+  ],
+  // The Series Pass carries every deliverable itself (Dec 28, 2026
+  // ruling: pass delivery = 12 issue links + the catalog link), so a
+  // single `comic-diamante-series-pass` entitlement unlocks the whole
+  // series from the pass card — no cross-product logic needed.
+  "comic-diamante-series-pass": [
+    { label: "DIAMANTE #1 — RENT DUE", driveFileId: "19kG53GkG0jYirZlNLDi8pfyX0Wv2DKKi" },
+    { label: "DIAMANTE #2 — THE COLD GETS A VISITOR", driveFileId: "1atUQvH-l4cAMWO39WoTrs1ajt4sVo_q1" },
+    { label: "DIAMANTE #3 — A GUEST IN THE HOUSE", driveFileId: "1siN1PUPN8fNqOYQZUcrrWjcY-IZCNZ5n" },
+    { label: "DIAMANTE #4 — TWO QUEENS", driveFileId: "1V8eotNWT3KASq2XlPvj0dCabFih7N5aR" },
+    { label: "DIAMANTE #5 — THE FROST MOON", driveFileId: "1DyNshPeMNKxL13zd0VmSZw1uGg3dVw8b" },
+    { label: "DIAMANTE #6 — THE PHOTO", driveFileId: "1RTM_SSF1CA7Mg3ZozNaZX4DU6KeVTrBr" },
+    { label: "DIAMANTE #7 — THE WINNING SIDE", driveFileId: "1VlROaSZAijgtFbJVBvtZvG0FToERqKo9" },
+    { label: "DIAMANTE #8 — NINE SHADOWS", driveFileId: "1VGNBZokD_7xM1evbJJBegj5RY4m1noBR" },
+    { label: "DIAMANTE #9 — THE SMELL OF FREEDOM", driveFileId: "1NrYREVdQj5KH-vJdjt3eqfQH6pNdxewC" },
+    { label: "DIAMANTE #10 — THE CUP", driveFileId: "1WJPdsoWZW8sKChoIcJVLsS2QqcJfZ5C8" },
+    { label: "DIAMANTE #11 — THE PARK AT WAR", driveFileId: "1zBzTDQZgATQ4z9i6I06haUXg3FWsBMBZ" },
+    { label: "DIAMANTE #12 — WHO OWNS THE PARK", driveFileId: "1Coq5heCTHaoMgWUOmc3rwT44Fyug2MdV" },
+    { label: "DIAMANTE — THE COMPLETE CATALOG", driveFileId: "1wmIyaxLVKz9VQv-LwEaMCB0_jKxaQxil" },
+  ],
 };
 
 export function contentLinksFor(productKey: string): ContentLink[] {
@@ -400,6 +458,91 @@ export const JOURNEY_COVER_DRIVE_FILE_ID =
 export const JOURNEY_COVER_URL =
   `https://drive.google.com/thumbnail?id=${JOURNEY_COVER_DRIVE_FILE_ID}&sz=w1000`;
 
+/* ------------------------------------------------------- DIAMANTE
+ *
+ * DIAMANTE — the 12-issue comic series by mrwonderfulhim™. A
+ * trailer-park gang world where everybody has a power and every
+ * power has a price: Diamante, El Sapo, La Fría, Dīlar, La
+ * Serpiente, She the Webweaver, Risas the Hyena — and one quiet man
+ * on a porch who is not the story. The full series was built
+ * Dec 27–28, 2026 and ruled an EXCLUSIVE, buyers-only release
+ * (Dec 28, 2026): app + Square store, covers/teasers only in
+ * public, never a free issue. Prices locked by the author:
+ * $4.99 per issue, $4.99 for The Complete Catalog, $44.99 for the
+ * Full Series Pass (all 12 issues AND the Complete Catalog).
+ *
+ * All 14 products are PAID and entitlement-gated like the books
+ * (NOT in ALWAYS_AVAILABLE_PRODUCT_KEYS). Entitled members read
+ * each issue in the library via the Drive preview reader and the
+ * per-issue Drive links in PRODUCT_CONTENT_LINKS; everyone else
+ * sees the locked card with the store link. The Series Pass
+ * product carries all 13 content links itself, so one pass
+ * entitlement unlocks the whole series from the pass card.
+ *
+ * The catalog rows are seeded by
+ * supabase/migrations/202602080028_diamante.sql (square_item_id
+ * null until the Square listings exist), and — same pattern as
+ * EMZ Domain and the other books — the app also ships the rows as
+ * built-ins so the series appears in the library even before that
+ * migration is applied. The database row wins on a key collision;
+ * display fields (author, collection, price, cover) stay code-side.
+ *
+ * Covers are the existing cover art, unaltered, served from the
+ * Drive delivery folder like the other books' covers (uploaded
+ * Jan 1, 2027; folder shared anyone-with-link). The Series Pass
+ * has no cover art of its own and reuses Issue #1's cover.
+ */
+
+export const DIAMANTE_ISSUE_PRODUCT_KEYS = [
+  "comic-diamante-01",
+  "comic-diamante-02",
+  "comic-diamante-03",
+  "comic-diamante-04",
+  "comic-diamante-05",
+  "comic-diamante-06",
+  "comic-diamante-07",
+  "comic-diamante-08",
+  "comic-diamante-09",
+  "comic-diamante-10",
+  "comic-diamante-11",
+  "comic-diamante-12",
+] as const;
+
+export const DIAMANTE_CATALOG_PRODUCT_KEY = "comic-diamante-catalog";
+export const DIAMANTE_SERIES_PASS_PRODUCT_KEY = "comic-diamante-series-pass";
+
+export const DIAMANTE_COVER_URLS: Record<string, string> = {
+  "comic-diamante-01":
+    "https://drive.google.com/thumbnail?id=1r9Zz9VtFfPs_GgMtAQKJcGx7Dh25N-IW&sz=w1000",
+  "comic-diamante-02":
+    "https://drive.google.com/thumbnail?id=1ZHA-bkZtcFVEVVH5W-MdvPUYz3kgEQwe&sz=w1000",
+  "comic-diamante-03":
+    "https://drive.google.com/thumbnail?id=1F6W5y24vmYvk95pzoUqjmPKEB3M_BzAL&sz=w1000",
+  "comic-diamante-04":
+    "https://drive.google.com/thumbnail?id=1r84sX4lVXhtEL81pER0MyIOD9kbUyCqw&sz=w1000",
+  "comic-diamante-05":
+    "https://drive.google.com/thumbnail?id=1Tg_MDIzNUJdHFT1HBFFMOOTSbYcevKnG&sz=w1000",
+  "comic-diamante-06":
+    "https://drive.google.com/thumbnail?id=1HZQYt-zyzDSirdsl-7B1fXXEmmZW1AmD&sz=w1000",
+  "comic-diamante-07":
+    "https://drive.google.com/thumbnail?id=1QuiVgFH1QefDyZ7iRTMKMV5QlZMTRtYj&sz=w1000",
+  "comic-diamante-08":
+    "https://drive.google.com/thumbnail?id=1DWf2QFT1TYGmtcaSUbMfE9B60W1kn2SO&sz=w1000",
+  "comic-diamante-09":
+    "https://drive.google.com/thumbnail?id=1o9jugDHoafCfz5fHjf1mRFmLi-HGV3NF&sz=w1000",
+  "comic-diamante-10":
+    "https://drive.google.com/thumbnail?id=1iF3HXGOI28AoUMqZ3SNsGxvX94-Z7_Yp&sz=w1000",
+  "comic-diamante-11":
+    "https://drive.google.com/thumbnail?id=1R4DKRiogojLvxwp0d-moc_PSWZFFWYro&sz=w1000",
+  "comic-diamante-12":
+    "https://drive.google.com/thumbnail?id=1W4-lDOJdNGk-HQ8WGxJsR4WXK-2Kxfdq&sz=w1000",
+  "comic-diamante-catalog":
+    "https://drive.google.com/thumbnail?id=115FuywSsMx8aHnABa9gCgB1Um6LFwmnJ&sz=w1000",
+  // No pass cover art exists; Issue #1's cover is the series' face.
+  "comic-diamante-series-pass":
+    "https://drive.google.com/thumbnail?id=1r9Zz9VtFfPs_GgMtAQKJcGx7Dh25N-IW&sz=w1000",
+};
+
 /** Catalog rows the app itself guarantees, keyed by product_key. */
 export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
   {
@@ -608,6 +751,227 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "Avatar Builder",
     price_label: "$9.99",
+  },
+  {
+    product_key: "comic-diamante-01",
+    title: "DIAMANTE #1 — RENT DUE",
+    description:
+      "A trailer park where everybody has a power — and every power " +
+      "has a price. Diamante runs on crystal and countdown: smoking " +
+      "meth turns him to living diamond, and withdrawal turns him " +
+      "back. When a rival crew comes to collect, the whole park " +
+      "learns the king can be billed. Issue #1 of 12. 23 pages. " +
+      "Digital PDF, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/19kG53GkG0jYirZlNLDi8pfyX0Wv2DKKi/view",
+    sort_order: 80,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-01"],
+  },
+  {
+    product_key: "comic-diamante-02",
+    title: "DIAMANTE #2 — THE COLD GETS A VISITOR",
+    description:
+      "La Fría's ice is perfect. Her doubt is the crack — and " +
+      "something with nine heads just offered to carry it for her. " +
+      "The morning after the pump room, every player in the park " +
+      "recalculates. Issue #2 of 12. 23 pages. Digital PDF, " +
+      "delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1atUQvH-l4cAMWO39WoTrs1ajt4sVo_q1/view",
+    sort_order: 81,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-02"],
+  },
+  {
+    product_key: "comic-diamante-03",
+    title: "DIAMANTE #3 — A GUEST IN THE HOUSE",
+    description:
+      "The queen wakes up fixed. A guest is living in her house, " +
+      "learning her face. Sapo gets an invitation nobody survives " +
+      "— and Risas wears his Sunday face home. Issue #3 of 12. " +
+      "21 pages. Digital PDF, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1siN1PUPN8fNqOYQZUcrrWjcY-IZCNZ5n/view",
+    sort_order: 82,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-03"],
+  },
+  {
+    product_key: "comic-diamante-04",
+    title: "DIAMANTE #4 — TWO QUEENS",
+    description:
+      "The queens' war opens: La Fría's ice against La Serpiente's " +
+      "nine smiles — and in the park, secrets just became currency. " +
+      "Issue #4 of 12. 21 pages. Digital PDF, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1V8eotNWT3KASq2XlPvj0dCabFih7N5aR/view",
+    sort_order: 83,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-04"],
+  },
+  {
+    product_key: "comic-diamante-05",
+    title: "DIAMANTE #5 — THE FROST MOON",
+    description:
+      "Under the Frost Moon the cold stops asking permission. " +
+      "Fría's doubt has a tenant now — and the rent is coming due " +
+      "in ice. Issue #5 of 12. 23 pages. Digital PDF, delivered " +
+      "after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1DyNshPeMNKxL13zd0VmSZw1uGg3dVw8b/view",
+    sort_order: 84,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-05"],
+  },
+  {
+    product_key: "comic-diamante-06",
+    title: "DIAMANTE #6 — THE PHOTO",
+    description:
+      "A photograph of Risas's hyena shadow is moving through the " +
+      "park, hand to hand — and his human form is the secret " +
+      "everyone wants to buy. Issue #6 of 12. 22 pages. Digital " +
+      "PDF, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1RTM_SSF1CA7Mg3ZozNaZX4DU6KeVTrBr/view",
+    sort_order: 85,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-06"],
+  },
+  {
+    product_key: "comic-diamante-07",
+    title: "DIAMANTE #7 — THE WINNING SIDE",
+    description:
+      "Dīlar has three masters and one dust cloud, and the park " +
+      "just made him choose. Everybody picks a side. Issue #7 of " +
+      "12. 23 pages. Digital PDF, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1VlROaSZAijgtFbJVBvtZvG0FToERqKo9/view",
+    sort_order: 86,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-07"],
+  },
+  {
+    product_key: "comic-diamante-08",
+    title: "DIAMANTE #8 — NINE SHADOWS",
+    description:
+      "The Serpent's nine heads start voting against each other — " +
+      "and every head knows a different secret. Issue #8 of 12. " +
+      "23 pages. Digital PDF, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1VGNBZokD_7xM1evbJJBegj5RY4m1noBR/view",
+    sort_order: 87,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-08"],
+  },
+  {
+    product_key: "comic-diamante-09",
+    title: "DIAMANTE #9 — THE SMELL OF FREEDOM",
+    description:
+      "Sapo walked out once, and the legend won't let him forget " +
+      "it. Now every court in the park is bidding for the man who " +
+      "can't be kept. Issue #9 of 12. 23 pages. Digital PDF, " +
+      "delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1NrYREVdQj5KH-vJdjt3eqfQH6pNdxewC/view",
+    sort_order: 88,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-09"],
+  },
+  {
+    product_key: "comic-diamante-10",
+    title: "DIAMANTE #10 — THE CUP",
+    description:
+      "On mrwonderfulhim's porch, reality stops stuttering and " +
+      "starts speaking. He stays out of the story. The cup " +
+      "doesn't. Issue #10 of 12. 23 pages. Digital PDF, delivered " +
+      "after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1WJPdsoWZW8sKChoIcJVLsS2QqcJfZ5C8/view",
+    sort_order: 89,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-10"],
+  },
+  {
+    product_key: "comic-diamante-11",
+    title: "DIAMANTE #11 — THE PARK AT WAR",
+    description:
+      "Every debt in the park gets called in at once. All of them. " +
+      "Issue #11 of 12. 23 pages. Digital PDF, delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1zBzTDQZgATQ4z9i6I06haUXg3FWsBMBZ/view",
+    sort_order: 90,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-11"],
+  },
+  {
+    product_key: "comic-diamante-12",
+    title: "DIAMANTE #12 — WHO OWNS THE PARK",
+    description:
+      "The bill from Issue #1 comes due — and somebody pays it. " +
+      "The finale. Issue #12 of 12. 23 pages. Digital PDF, " +
+      "delivered after purchase.",
+    content_ref:
+      "https://drive.google.com/file/d/1Coq5heCTHaoMgWUOmc3rwT44Fyug2MdV/view",
+    sort_order: 91,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-12"],
+  },
+  {
+    product_key: DIAMANTE_SERIES_PASS_PRODUCT_KEY,
+    title: "DIAMANTE — THE FULL SERIES PASS",
+    description:
+      "All 12 issues of DIAMANTE — the whole war, Rent Due through " +
+      "Who Owns the Park — plus The Complete Catalog, in your " +
+      "library. Buying the pass is buying the whole war. Digital " +
+      "PDFs / in-app library access.",
+    content_ref: null,
+    sort_order: 92,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$44.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-series-pass"],
+  },
+  {
+    product_key: DIAMANTE_CATALOG_PRODUCT_KEY,
+    title: "DIAMANTE — THE COMPLETE CATALOG",
+    description:
+      "The whole world in one book: the park, the four laws, the " +
+      "complete Colors chart, all twelve issues with their " +
+      "stories, and every one of the sixteen figures with " +
+      "portraits and full stats — forms, abilities, weaknesses. " +
+      "By mrwonderfulhim™.",
+    content_ref:
+      "https://drive.google.com/file/d/1wmIyaxLVKz9VQv-LwEaMCB0_jKxaQxil/view",
+    sort_order: 93,
+    author: "mrwonderfulhim™",
+    collection: "DIAMANTE",
+    price_label: "$4.99",
+    cover_url: DIAMANTE_COVER_URLS["comic-diamante-catalog"],
   },
 ];
 
