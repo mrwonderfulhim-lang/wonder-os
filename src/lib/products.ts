@@ -205,6 +205,11 @@ export interface CatalogProduct {
   collection?: string;
   price_label?: string;
   cover_url?: string;
+  /** Live Square catalog item ID for this product, when a listing
+   * exists — the code-side mirror of the store_products
+   * square_item_id column the Square webhook resolves purchases
+   * through. */
+  square_item_id?: string;
 }
 
 /* ------------------------------------------------------- EMZ Domain
@@ -556,10 +561,15 @@ export const DIAMANTE_ISSUE_PRODUCT_KEYS = [
  * the ground itself, keeping its own count. Same buyers-only rule
  * as Season 1: PAID, entitlement-gated, NOT in
  * ALWAYS_AVAILABLE_PRODUCT_KEYS, $4.99 per issue (locked price).
- * Rows seeded by supabase/migrations/202602080031_diamante_season2.sql
- * (square_item_id null until the Square listings exist). Covers are
- * the existing cover art, unaltered, uploaded to the Drive delivery
- * folder Jan 1, 2027 like Season 1's. */
+ * Rows seeded by supabase/migrations/202602080031_diamante_season2.sql.
+ * The Square listings are LIVE (created in the Square dashboard
+ * Jan 2, 2027, $4.99 each); their item IDs are recorded in
+ * DIAMANTE_S2_SQUARE_ITEM_IDS below and are stamped into
+ * store_products.square_item_id by the 032 backfill script
+ * (202602080032_diamante_s2_square_ids.sql, run in the same
+ * Supabase visit as migration 031), so webhook grants resolve per
+ * issue. Covers are the existing cover art, unaltered, uploaded to
+ * the Drive delivery folder Jan 1, 2027 like Season 1's. */
 export const DIAMANTE_S2_ISSUE_PRODUCT_KEYS = [
   "comic-diamante-13",
   "comic-diamante-14",
@@ -574,6 +584,27 @@ export const DIAMANTE_S2_ISSUE_PRODUCT_KEYS = [
   "comic-diamante-23",
   "comic-diamante-24",
 ] as const;
+
+/** Live Square catalog item IDs for the Season 2 issues (listings
+ * created in the Square dashboard Jan 2, 2027, $4.99 each), keyed
+ * by product_key — the code-side mirror of store_products'
+ * square_item_id column (stamped by the 032 backfill script). The
+ * email order watcher carries the same IDs in its DELIVERABLES
+ * product_id fields. */
+export const DIAMANTE_S2_SQUARE_ITEM_IDS: Record<string, string> = {
+  "comic-diamante-13": "IRTE5XT2A65PZZMG6JVHHK74",
+  "comic-diamante-14": "H6WMS4ATUZHAGV76NT2VCSZM",
+  "comic-diamante-15": "LQEDYSQ5ZM22PQ5SFC6HSKB5",
+  "comic-diamante-16": "RKRLLQRBOZOKVELR5EYVR5GO",
+  "comic-diamante-17": "LH6H7PSVETDIYZWPIEUCLQCV",
+  "comic-diamante-18": "YRYILAUA2YXXO2FZ32KHS4EM",
+  "comic-diamante-19": "U3N5JQ2J3JZOWDETHHVPUWXQ",
+  "comic-diamante-20": "553WKIYOSWQZ2GE7A2QPLX6L",
+  "comic-diamante-21": "25C2CA43X7WL6DLVMPKO5AJZ",
+  "comic-diamante-22": "AW3YTOX67MMMTIQELSLSMYOJ",
+  "comic-diamante-23": "4Z77LG52ZBCEQHMGH2LKSTWN",
+  "comic-diamante-24": "NBENERMCWNONQQIH2COD4PQ4",
+};
 
 export const DIAMANTE_CATALOG_PRODUCT_KEY = "comic-diamante-catalog";
 export const DIAMANTE_SERIES_PASS_PRODUCT_KEY = "comic-diamante-series-pass";
@@ -1154,6 +1185,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-13"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-13"],
   },
   {
@@ -1172,6 +1204,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-14"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-14"],
   },
   {
@@ -1190,6 +1223,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-15"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-15"],
   },
   {
@@ -1207,6 +1241,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-16"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-16"],
   },
   {
@@ -1225,6 +1260,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-17"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-17"],
   },
   {
@@ -1243,6 +1279,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-18"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-18"],
   },
   {
@@ -1261,6 +1298,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-19"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-19"],
   },
   {
@@ -1277,6 +1315,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-20"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-20"],
   },
   {
@@ -1295,6 +1334,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-21"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-21"],
   },
   {
@@ -1312,6 +1352,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-22"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-22"],
   },
   {
@@ -1329,6 +1370,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-23"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-23"],
   },
   {
@@ -1346,6 +1388,7 @@ export const BUILT_IN_PRODUCTS: CatalogProduct[] = [
     author: "mrwonderfulhim™",
     collection: "DIAMANTE",
     price_label: "$4.99",
+    square_item_id: DIAMANTE_S2_SQUARE_ITEM_IDS["comic-diamante-24"],
     cover_url: DIAMANTE_COVER_URLS["comic-diamante-24"],
   },
 ];
